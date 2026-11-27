@@ -16,6 +16,36 @@ struct ContentView: View {
         NavigationSplitView {
             SidebarView(browser: browser)
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 320)
+            .searchable(
+                text: $browser.searchText,
+                tokens: $browser.tokens,
+                placement: .sidebar,
+                prompt: Text("Titel, Tags, Autor, Text, Link")
+            ) { token in
+                switch token {
+                case .tag(let tag):
+                    Label(tag, systemImage: "tag")
+                case .color(let color):
+                    Label(color.title, systemImage: "circle.fill")
+                }
+            }
+            .searchSuggestions {
+                ForEach(browser.suggestedTokens()) { token in
+                    switch token {
+                    case .tag(let tag):
+                        Label("Tag: \(tag)", systemImage: "tag")
+                            .searchCompletion(token)
+                    case .color(let color):
+                        Label {
+                            Text("Farbe: \(color.title)")
+                        } icon: {
+                            Image(nsImage: color.menuSwatch)
+                        }
+                        .searchCompletion(token)
+                    }
+                }
+            }
+            .searchFocused($isSearchFocused)
         } detail: {
             NavigationStack(path: $browser.path) {
                 BrowserView(browser: browser)
@@ -28,43 +58,11 @@ struct ContentView: View {
             InspectorView(browser: browser)
                 .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                inspectorToggle
-            }
-        }
-        .searchable(
-            text: $browser.searchText,
-            tokens: $browser.tokens,
-            placement: .toolbar,
-            prompt: Text("Titel, Tags, Autor, Text, Link")
-        ) { token in
-            switch token {
-            case .tag(let tag):
-                Label(tag, systemImage: "tag")
-            case .color(let color):
-                Label(color.title, systemImage: "circle.fill")
-            }
-        }
-        .searchSuggestions {
-            ForEach(browser.suggestedTokens()) { token in
-                switch token {
-                case .tag(let tag):
-                    Label("Tag: \(tag)", systemImage: "tag")
-                        .searchCompletion(token)
-                case .color(let color):
-                    Label {
-                        Text("Farbe: \(color.title)")
-                    } icon: {
-                        Image(nsImage: color.menuSwatch)
-                    }
-                    .searchCompletion(token)
-                }
-            }
-        }
-        .searchFocused($isSearchFocused)
         .onChange(of: browser.searchFocusRequest) {
             isSearchFocused = true
+        }
+        .onChange(of: isSearchFocused, initial: true) {
+            browser.isSearchFieldFocused = isSearchFocused
         }
         .onChange(of: browser.searchText) {
             if !browser.searchText.isEmpty { browser.path = [] }
@@ -78,13 +76,20 @@ struct ContentView: View {
             library.startIfNeeded()
         }
     }
+}
 
-    private var inspectorToggle: some View {
+struct InspectorToggle: View {
+    @Bindable var browser: BrowserModel
+
+    var body: some View {
         Button {
-            browser.isInspectorPresented.toggle()
+            withAnimation { browser.isInspectorPresented.toggle() }
         } label: {
-            Label("Informationen", systemImage: "info.circle")
+            Label(
+                browser.isInspectorPresented ? "Informationen ausblenden" : "Informationen einblenden",
+                systemImage: "sidebar.trailing"
+            )
         }
-        .help("Informationen ein- oder ausblenden (⌥⌘I)")
+        .help(browser.isInspectorPresented ? "Informationen ausblenden (⌥⌘I)" : "Informationen einblenden (⌥⌘I)")
     }
 }

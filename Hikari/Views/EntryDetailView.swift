@@ -31,7 +31,7 @@ struct EntryDetailView: View {
             }
             .onExitCommand { browser.back() }
             .onCopyCommand { browser.itemProviders([entry]) }
-            .onAppear { isFocused = true }
+            .onAppear { if !browser.isSearchFieldFocused { isFocused = true } }
         } else {
             ContentUnavailableView(
                 "Eintrag nicht mehr vorhanden",
@@ -50,7 +50,7 @@ struct EntryDetailView: View {
                     Label(kind.title, systemImage: kind.systemImage)
                 }
                 if let platform = entry.platform {
-                    Label(platform.title, systemImage: platform.systemImage)
+                    PlatformLabel(platform: platform)
                 }
                 if let created = entry.createdAt {
                     Label(created.formatted(date: .long, time: .shortened), systemImage: "calendar")
@@ -101,7 +101,7 @@ struct EntryDetailView: View {
     private func websiteMedia(_ entry: InspirationEntry) -> some View {
         ForEach(entry.screencasts) { file in
             section("Screencast", detail: [file.durationText, file.dimensionsText].compactMap(\.self).joined(separator: " · ")) {
-                VideoPlayerView(file: file, maxHeight: 900)
+                VideoPlayerView(file: file, maxHeight: 900) { browser.quickLook(file, in: entry) }
             }
         }
         let screenshots = entry.screenshots
@@ -190,7 +190,7 @@ struct EntryDetailView: View {
                         }
                         .frame(maxHeight: file.role == .linkCard ? 320 : nil)
                     case .video:
-                        VideoPlayerView(file: file)
+                        VideoPlayerView(file: file) { browser.quickLook(file, in: entry) }
                     case .other:
                         OtherFileView(entry: entry, file: file) { browser.quickLook(file, in: entry) }
                     }
@@ -264,7 +264,7 @@ struct EntryDetailView: View {
                     Label("Quelle öffnen", systemImage: "safari")
                 }
                 .help("Quelle im Browser öffnen (⇧⌘O)")
-                ShareLink(item: url)
+                ShareButton(items: [url])
             }
 
             Button {
@@ -273,6 +273,10 @@ struct EntryDetailView: View {
                 Label("Im Finder zeigen", systemImage: "folder")
             }
             .help("Im Finder zeigen (⇧⌘R)")
+        }
+
+        ToolbarItem {
+            InspectorToggle(browser: browser)
         }
     }
 }

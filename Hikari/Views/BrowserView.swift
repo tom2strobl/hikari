@@ -122,6 +122,10 @@ struct BrowserView: View {
             }
         }
 
+        ToolbarItem {
+            InspectorToggle(browser: browser)
+        }
+
     }
 }
 

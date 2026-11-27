@@ -21,8 +21,9 @@ struct SidebarView: View {
             if !platforms.isEmpty {
                 Section("Plattformen") {
                     ForEach(platforms) { platform in
-                        row(.platform(platform), title: platform.title, systemImage: platform.systemImage,
-                            count: library.platformCounts[platform] ?? 0)
+                        row(.platform(platform), title: platform.title, count: library.platformCounts[platform] ?? 0) {
+                            PlatformIcon(platform: platform)
+                        }
                     }
                 }
             }
@@ -30,7 +31,7 @@ struct SidebarView: View {
             if !library.brands.isEmpty {
                 Section("Marken", isExpanded: $brandsExpanded) {
                     ForEach(library.brands, id: \.value) { brand in
-                        row(.brand(brand.value), title: brand.value, systemImage: "building.2", count: brand.count)
+                        row(.brand(brand.value), title: brand.value, systemImage: LibraryScope.brandSymbol(for: brand.value), count: brand.count)
                     }
                 }
             }
@@ -43,7 +44,11 @@ struct SidebarView: View {
     }
 
     private func row(_ scope: LibraryScope, title: String, systemImage: String, count: Int) -> some View {
-        Label(title, systemImage: systemImage)
+        row(scope, title: title, count: count) { Image(systemName: systemImage) }
+    }
+
+    private func row(_ scope: LibraryScope, title: String, count: Int, @ViewBuilder icon: () -> some View) -> some View {
+        Label { Text(title) } icon: { icon() }
             .badge(count)
             .tag(scope)
             .accessibilityLabel("\(title), \(count) Einträge")

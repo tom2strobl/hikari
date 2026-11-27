@@ -28,6 +28,8 @@ final class BrowserModel {
     var quickLookURLs: [URL] = []
     /// Incremented to ask the window to focus its search field.
     var searchFocusRequest = 0
+    /// Mirrors the search field focus so other views do not take the keyboard away while typing.
+    var isSearchFieldFocused = false
 
     init(library: Library) {
         self.library = library

@@ -77,7 +77,7 @@ struct EntryGridView: View {
         }
         .onCopyCommand { browser.itemProviders() }
         .onAppear {
-            isFocused = true
+            if !browser.isSearchFieldFocused { isFocused = true }
             if let id = browser.selection.first { position.scrollTo(id: id) }
         }
         .accessibilityLabel("Einträge")
@@ -139,10 +139,41 @@ struct EntryCard: View {
     let entry: InspirationEntry
     let isSelected: Bool
 
+    @State private var scrubFraction: Double?
+    @State private var thumbnailWidth: CGFloat = 1
+
+    private var scrubbableVideo: EntryFile? {
+        guard let file = entry.previewFile, file.mediaType == .video, file.isAvailable else { return nil }
+        return file
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             EntryThumbnail(entry: entry)
                 .aspectRatio(4 / 3, contentMode: .fit)
+                .overlay {
+                    if let file = scrubbableVideo, let scrubFraction {
+                        HoverScrubOverlay(file: file, fraction: scrubFraction)
+                            .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { thumbnailWidth = max($0, 1) }
+                .onContinuousHover { phase in
+                    guard scrubbableVideo != nil else { return }
+                    switch phase {
+                    case .active(let location):
+                        scrubFraction = min(max(location.x / thumbnailWidth, 0), 1)
+                    case .ended:
+                        scrubFraction = nil
+                    }
+                }
+                .onDrag {
+                    scrubFraction = nil
+                    return FileDrag.itemProvider(for: entry.previewFile)
+                } preview: {
+                    EntryThumbnail(entry: entry)
+                        .frame(width: 160, height: 120)
+                }
                 .overlay(alignment: .bottomLeading) { kindBadge.padding(7) }
                 .overlay(alignment: .bottomTrailing) { mediaBadge.padding(7) }
                 .overlay {
@@ -209,7 +240,7 @@ struct EntryCard: View {
                 .badgeStyle()
         case .ready:
             if let platform = entry.platform {
-                Label(platform.title, systemImage: platform.systemImage).badgeStyle()
+                PlatformLabel(platform: platform).badgeStyle()
             } else if let kind = entry.kind {
                 Label(kind.title, systemImage: kind.systemImage).badgeStyle()
             }
@@ -257,9 +288,5 @@ struct EntryContextMenu: View {
             Button("Link kopieren") { browser.copyLinks(entries) }
         }
         Button("Im Finder zeigen") { browser.revealInFinder(entries) }
-        if entries.count == 1, let url = entries.first?.sourceURL {
-            Divider()
-            ShareLink(item: url)
-        }
     }
 }

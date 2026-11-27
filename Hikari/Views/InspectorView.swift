@@ -213,6 +213,7 @@ private struct FileRow: View {
         }
         .buttonStyle(.plain)
         .disabled(!file.isAvailable)
+        .onDrag { FileDrag.itemProvider(for: file) }
         .accessibilityLabel("\(file.name), \(details)")
         .accessibilityHint(file.isAvailable ? "Quick Look" : "Wird noch von Dropbox geladen")
     }

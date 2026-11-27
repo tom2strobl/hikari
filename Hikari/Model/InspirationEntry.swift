@@ -26,7 +26,7 @@ nonisolated enum EntryKind: String, CaseIterable, Identifiable, Hashable, Sendab
 
     var systemImage: String {
         switch self {
-        case .socialPost: "bubble.left.and.text.bubble.right"
+        case .socialPost: "text.bubble"
         case .website: "globe"
         case .file: "doc"
         }
@@ -55,15 +55,6 @@ nonisolated enum Platform: String, CaseIterable, Identifiable, Hashable, Sendabl
         case .instagram: "Instagram"
         case .threads: "Threads"
         case .linkedin: "LinkedIn"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .x: "x.square"
-        case .instagram: "camera"
-        case .threads: "at"
-        case .linkedin: "briefcase"
         }
     }
 }

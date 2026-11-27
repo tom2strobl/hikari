@@ -5,10 +5,11 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 ## Funktionen
 
 - Lädt jeden Unterordner `JJJJ-MM-TT_HH-MM-SS` (optional mit `_2` usw.) als Eintrag und liest dessen `metadata.json` tolerant: fehlende oder unerwartete Felder brechen nichts.
-- Raster mit Vorschaubild (erstes Bild, Screenshot oder Video-Frame, Farbpalette, Plattform, Dauer) oder sortierbare Liste.
+- Raster mit Vorschaubild (erstes Bild, Screenshot oder Video-Frame, Farbpalette, Plattform, Dauer) oder sortierbare Liste. Bei Videos scrubbt die Mausposition beim Überfahren durch das Video; erst dann entsteht ein Player, sonst zeigt die Karte das zwischengespeicherte Standbild.
 - Volltextsuche über Titel, Kurz- und Langbeschreibung, Tags, Autor, Marke, Post-Text, Thread-Teile, Notizen und Quell-URL; unabhängig von Groß- und Kleinschreibung, Akzenten und ß/ss.
-- Filter: Art und Plattform und Marke in der Seitenleiste, Tags und Farben als Such-Tokens (Vorschläge beim Tippen, Tag-Popover mit Zählern, Farbmenü).
-- Detailansicht: Bilder in voller Auflösung, Videos und Screencasts im Systemplayer (Vollbild, Bild-in-Bild), lange Screenshots und Viewport-Kacheln untereinander scrollbar, Thread-Teile mit Text und Links.
+- Suche oben in der Seitenleiste. Filter: Art, Plattform und Marke in der Seitenleiste, Tags und Farben als Such-Tokens (Vorschläge beim Tippen, Tag-Popover mit Zählern, Farbmenü).
+- Detailansicht: Bilder in voller Auflösung, Videos und Screencasts mit Bedienleiste unter dem Bild (Klick auf das Video startet und stoppt, horizontales Wischen spult, vertikales scrollt die Seite, Doppelklick öffnet Quick Look), lange Screenshots und Viewport-Kacheln untereinander scrollbar, Thread-Teile mit Text und Links.
+- Bilder und Videos lassen sich aus Raster, Detailansicht und Dateiliste in andere Apps ziehen; exportiert wird die Originaldatei.
 - Inspektor: Beschreibung, Quelle und Autor mit Links, Farbpalette mit Anteilen (Klick kopiert den Hex-Wert), Tags (Klick filtert), Website-Infos mit Webfonts, Dateiliste, Notizen und Warnungen.
 - Live-Aktualisierung per FSEvents: neue, geänderte und gelöschte Einträge erscheinen sofort. Ordner ohne `metadata.json` zeigt Hikari als „Wird gespeichert“, Dateien, die Dropbox noch nicht geliefert hat, als Platzhalter.
 - Quick Look (Leertaste oder ⌘Y), Dark Mode, VoiceOver-Beschriftungen.
@@ -55,3 +56,7 @@ Den Bibliotheksordner ändert man in den Einstellungen (⌘,). Das App-Symbol er
 - `Hikari/Views`: Seitenleiste, Raster, Tabelle, Detail, Inspektor, Einstellungen.
 
 Die App läuft ohne Sandbox, damit sie den Dropbox-Ordner direkt lesen kann.
+
+`Tools/run.sh --background` startet die App, ohne sie in den Vordergrund zu holen.
+
+Zum geplanten Import über Claude Code mit dem `/inspiration`-Skill: [docs/claude-importer.md](docs/claude-importer.md).
