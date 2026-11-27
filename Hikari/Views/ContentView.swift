@@ -3,6 +3,8 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(Library.self) private var library
+    @Environment(ImportQueue.self) private var importQueue
+    @Environment(\.openWindow) private var openWindow
     @State private var browser: BrowserModel
     @FocusState private var isSearchFocused: Bool
 
@@ -69,6 +71,15 @@ struct ContentView: View {
         }
         .onChange(of: browser.tokens) {
             browser.path = []
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            let inputs = urls.compactMap(ImportInput.make(from:))
+            guard importQueue.enqueue(inputs) > 0 else { return false }
+            openWindow(id: ImportWindow.id)
+            return true
+        }
+        .onChange(of: library.requestedEntryID) {
+            if let id = library.consumeShowRequest() { browser.open(id) }
         }
         .quickLookPreview($browser.quickLookURL, in: browser.quickLookURLs)
         .focusedSceneValue(browser)

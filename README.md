@@ -14,6 +14,7 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 - Inspektor: Beschreibung, Quelle und Autor mit Links, Farbpalette mit Anteilen (Klick kopiert den Hex-Wert), Tags (Klick filtert), Website-Infos mit Webfonts, Dateiliste, Notizen und Warnungen.
 - Live-Aktualisierung per FSEvents: neue, geänderte und gelöschte Einträge erscheinen sofort. Ordner ohne `metadata.json` zeigt Hikari als „Wird gespeichert“, Dateien, die Dropbox noch nicht geliefert hat, als Platzhalter.
 - Quick Look (Leertaste oder ⌘Y), Dark Mode, VoiceOver-Beschriftungen.
+- Import (⌘N, Plus-Knopf oder Links und Dateien aufs Fenster ziehen): Jede Eingabe läuft als eigener Import über `claude -p "/inspiration …"` mit deinem Claude-Abo, mit Fortschritt, Protokoll, Abbrechen und erneutem Versuch. Details in [docs/claude-importer.md](docs/claude-importer.md).
 
 ## Tastatur
 
@@ -33,6 +34,8 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 | ⇧⌘R | Im Finder zeigen |
 | ⌘C | Eintrag kopieren (Dateien und Text) |
 | ⇧⌘C | Link kopieren |
+| ⌘N | Importieren |
+| ⌥⌘N | Neues Fenster |
 | ⌘R | Neu laden |
 
 ## Bauen und starten
@@ -61,4 +64,4 @@ Die App läuft ohne Sandbox, damit sie den Dropbox-Ordner direkt lesen kann.
 
 `Tools/run.sh --background` startet die App, ohne sie in den Vordergrund zu holen.
 
-Zum geplanten Import über Claude Code mit dem `/inspiration`-Skill: [docs/claude-importer.md](docs/claude-importer.md).
+

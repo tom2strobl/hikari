@@ -5,8 +5,14 @@ struct HikariCommands: Commands {
     @AppStorage("browserLayout") private var layout = BrowserLayout.grid
     @AppStorage("thumbnailSize") private var thumbnailSize = ThumbnailSize.default
 
+    @Environment(\.openWindow) private var openWindow
+
     var body: some Commands {
-        CommandGroup(after: .newItem) {
+        CommandGroup(replacing: .newItem) {
+            Button("Importieren …") { openWindow(id: ImportWindow.id) }
+                .keyboardShortcut("n")
+            Button("Neues Fenster") { openWindow(id: "browser") }
+                .keyboardShortcut("n", modifiers: [.command, .option])
             Divider()
             Button("Neu laden") { browser?.library.reload() }
                 .keyboardShortcut("r")

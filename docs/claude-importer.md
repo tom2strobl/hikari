@@ -1,6 +1,6 @@
-# Recherche: Import über Claude Code mit dem `/inspiration`-Skill
+# Import über Claude Code mit dem `/inspiration`-Skill
 
-Stand: 27.11.2026, Claude Code 2.1.331 unter `~/.local/bin/claude`. Noch nicht umgesetzt.
+Stand: 27.11.2026, Claude Code 2.1.331 unter `~/.local/bin/claude`. Umgesetzt im Import-Fenster (⌘N), siehe Abschnitt „Umsetzung“ am Ende; der Rest dieses Dokuments ist die Recherche davor.
 
 ## Ergebnis
 
@@ -59,3 +59,13 @@ Der neue Ordner taucht dank FSEvents ohnehin sofort als „Wird gespeichert“ a
 - Die genaue Allowlist-Syntax für alle Bash-Aufrufe des Skills (`Bash(uv run *)` ist dokumentiert, die Doppelpunkt-Form nicht mehr).
 - Konkrete Abo-Limits bei mehreren Website-Erfassungen hintereinander (eine Website braucht 2 bis 6 Minuten und viele Bildansichten).
 - Alternative Agent SDK: nur für Python und TypeScript, bräuchte einen zusätzlichen Prozess und wird in der Richtlinie ausdrücklich genannt. Der CLI-Aufruf ist der einfachere und unkritischere Weg.
+
+## Umsetzung
+
+- `Hikari/Import/ClaudeCLI.swift`: findet das Programm, baut Argumente und Umgebung (entfernt `ANTHROPIC_API_KEY` und Verwandte, übernimmt den PATH einer Login-Shell), prüft `claude auth status --text`, beendet beim Abbrechen den ganzen Prozessbaum (Claude, uv, Chromium, ffmpeg).
+- `Hikari/Import/ImportRunner.swift`: startet `claude -p "/inspiration <eingabe>" --output-format stream-json --verbose --session-id <uuid> --permission-prompts none …` im Arbeitsordner `~/Library/Application Support/Hikari/Import`, Zwischenstände unter `scratch/<sitzung>`, nach Erfolg gelöscht.
+- `Hikari/Import/ImportEvent.swift`: übersetzt den Ereignisstrom in Schritte (`task_summary`, Werkzeugaufrufe, Skript-Befehle wie `website` oder `meta`), erkennt den Eintragsordner aus der Ausgabe von `inspo.py new` und aus der Zeile `HIKARI_ENTRY:` im Bericht.
+- `Hikari/Import/ImportQueue.swift`: Warteschlange mit Abbrechen, erneutem Versuch, Papierkorb für unvollständige Ordner, Dock-Badge, Abbruch aller Läufe beim Beenden.
+- Oberfläche: Import-Fenster (⌘N, Plus-Knopf, Links und Dateien aufs Hauptfenster ziehen), Einstellungen → Import für Programmpfad, Modell, Berechtigungen und Anzahl gleichzeitiger Importe.
+- Berechtigungen: Standard ist `dontAsk` mit einer Freigabeliste (Skript, uv, uvx, yt-dlp, ffmpeg, Dateien lesen und schreiben, Löschen nur im Bibliotheks- und Arbeitsordner). Abgelehnte Aufrufe stehen im Protokoll; dann Auto-Modus oder „Alles erlauben“ wählen.
+- Ein unterbrochener Lauf lässt sich im Terminal mit `claude --resume <sitzung>` fortsetzen (Kontextmenü „Befehl zum Fortsetzen kopieren“).

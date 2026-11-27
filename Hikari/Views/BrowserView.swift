@@ -91,6 +91,10 @@ struct BrowserView: View {
             .help("Als Raster oder Liste zeigen (⌘1, ⌘2)")
         }
 
+        ToolbarItem {
+            ImportToolbarButton()
+        }
+
         ToolbarItemGroup {
             Menu {
                 Picker("Sortieren nach", selection: $browser.sortField) {

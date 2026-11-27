@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 
 /// The inspiration collection on disk, kept up to date while the folder changes.
@@ -28,6 +28,8 @@ final class Library {
     private(set) var brands: [Facet<String>] = []
     private(set) var tags: [Facet<String>] = []
     private(set) var savingCount = 0
+    /// Set by other windows (the import window) to ask a browser window to open an entry.
+    private(set) var requestedEntryID: String?
 
     private var entriesByID: [String: InspirationEntry] = [:]
     @ObservationIgnored private var watcher: FolderWatcher?
@@ -62,6 +64,18 @@ final class Library {
     var totalCount: Int { entries.count(where: \.isReady) }
 
     func entry(id: InspirationEntry.ID) -> InspirationEntry? { entriesByID[id] }
+
+    func requestShow(entryID: String) {
+        requestedEntryID = entryID
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("browser") == true }) {
+            window.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    func consumeShowRequest() -> String? {
+        defer { requestedEntryID = nil }
+        return requestedEntryID
+    }
 
     func startIfNeeded() {
         guard !hasStarted else { return }
