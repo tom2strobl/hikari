@@ -43,6 +43,8 @@ nonisolated enum ImageRendering {
     /// Thumbnails are this many pixels wide; tall images keep their top part.
     static let thumbnailWidth = 720
     static let thumbnailMaxAspect = 1.4
+    /// Bump to regenerate cached thumbnails after changing how they are rendered.
+    static let thumbnailVersion = "2|"
 
     static let cacheDirectory: URL = {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -137,11 +139,12 @@ nonisolated enum ImageRendering {
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: thumbnailWidth, height: thumbnailWidth * 2)
-        generator.requestedTimeToleranceBefore = .positiveInfinity
-        generator.requestedTimeToleranceAfter = CMTime(seconds: 1, preferredTimescale: 600)
+        // Long GOPs would otherwise snap back to the first keyframe, which is often a blank intro frame.
+        generator.requestedTimeToleranceBefore = CMTime(seconds: 0.25, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
         var length = duration ?? 0
         if length <= 0, let loaded = try? await asset.load(.duration) { length = loaded.seconds }
-        let seconds = length.isFinite && length > 0 ? min(length * 0.15, 1.5) : 0
+        let seconds = length.isFinite && length > 0 ? min(length * 0.15, 2.5) : 0
         let times = [CMTime(seconds: seconds, preferredTimescale: 600), .zero]
         for time in times {
             if let image = try? await generator.image(at: time).image {
@@ -165,7 +168,7 @@ nonisolated enum ImageRendering {
     }
 
     private static func cacheName(for key: String) -> String {
-        let digest = SHA256.hash(data: Data(key.utf8))
+        let digest = SHA256.hash(data: Data((thumbnailVersion + key).utf8))
         return digest.map { String(format: "%02x", $0) }.joined() + ".img"
     }
 

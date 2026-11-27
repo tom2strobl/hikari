@@ -14,7 +14,7 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 - Inspektor: Beschreibung, Quelle und Autor mit Links, Farbpalette mit Anteilen (Klick kopiert den Hex-Wert), Tags (Klick filtert), Website-Infos mit Webfonts, Dateiliste, Notizen und Warnungen.
 - Live-Aktualisierung per FSEvents: neue, geänderte und gelöschte Einträge erscheinen sofort. Ordner ohne `metadata.json` zeigt Hikari als „Wird gespeichert“, Dateien, die Dropbox noch nicht geliefert hat, als Platzhalter.
 - Quick Look (Leertaste oder ⌘Y), Dark Mode, VoiceOver-Beschriftungen.
-- Import (⌘N, Plus-Knopf oder Links und Dateien aufs Fenster ziehen): Jede Eingabe läuft als eigener Import über `claude -p "/inspiration …"` mit deinem Claude-Abo, mit Fortschritt, Protokoll, Abbrechen und erneutem Versuch. Details in [docs/claude-importer.md](docs/claude-importer.md).
+- Import in der rechten Seitenleiste (Umschalter „Informationen“ / „Import“, ⌘N oder Plus-Knopf): Ablage anklicken und ⌘V drücken, mehrere Links in der Zwischenablage werden einzeln importiert; Dateien und Links lassen sich auf die Ablage oder das Fenster ziehen, `open -a Hikari <link>` geht auch. Jeder Import läuft über `claude -p "/inspiration …"` mit deinem Claude-Abo, mit Fortschritt, Protokoll, Abbrechen und erneutem Versuch. Details in [docs/claude-importer.md](docs/claude-importer.md).
 
 ## Tastatur
 

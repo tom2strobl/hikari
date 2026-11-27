@@ -118,3 +118,41 @@ struct ClaudeArgumentTests {
         #expect(check.output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 }
+
+@Suite("Pipe line splitting")
+struct LineBufferTests {
+    @Test func splitsOnlyAtNewlinesAcrossChunks() {
+        let buffer = ImportRunner.LineBuffer()
+        let big = String(repeating: "a", count: 2_000_000)
+        var lines = buffer.append(Data("{\"t\":\"x\u{2028}y\"}\n{\"big\":\"".utf8))
+        lines += buffer.append(Data(big.utf8))
+        lines += buffer.append(Data("\"}\npartial".utf8))
+        #expect(lines.count == 2)
+        #expect(lines[0] == "{\"t\":\"x\u{2028}y\"}")
+        #expect(lines[1].count == big.count + 10)
+        #expect(buffer.flush() == "partial")
+    }
+
+    @Test func readsLargeOutputFromAProcess() async throws {
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/sh")
+        process.arguments = ["-c", "head -c 3000000 /dev/zero | tr '\\\\0' 'a'; echo; echo done"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        try process.run()
+        var lines: [String] = []
+        for await line in ImportRunner.lines(from: pipe.fileHandleForReading) { lines.append(line) }
+        #expect(lines.count == 2)
+        #expect(lines.first?.count == 3_000_000)
+        #expect(lines.last == "done")
+    }
+}
+
+@Suite("Claude login status")
+struct ClaudeAuthTests {
+    @Test func readsExpiryFromParentheses() throws {
+        let date = try #require(ClaudeCLI.expiryDate("between 2026-12-20 and 2026-12-23 (2026-12-23T01:50:58.187Z)"))
+        #expect(date == ISODate.parse("2026-12-23T01:50:58.187Z"))
+        #expect(ClaudeCLI.expiryDate("unbekannt") == nil)
+    }
+}

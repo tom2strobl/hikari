@@ -27,14 +27,6 @@ struct HikariApp: App {
             HikariCommands()
         }
 
-        Window("Import", id: ImportWindow.id) {
-            ImportView()
-                .environment(library)
-                .environment(importQueue)
-                .preferredColorScheme(appearance.colorScheme)
-        }
-        .defaultSize(width: 620, height: 680)
-
         Settings {
             SettingsView()
                 .environment(library)
@@ -64,8 +56,4 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .dark: .dark
         }
     }
-}
-
-enum ImportWindow {
-    static let id = "import"
 }

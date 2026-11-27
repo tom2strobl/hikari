@@ -9,8 +9,9 @@ struct HikariCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Importieren …") { openWindow(id: ImportWindow.id) }
+            Button("Importieren …") { browser?.showImport() }
                 .keyboardShortcut("n")
+                .disabled(browser == nil)
             Button("Neues Fenster") { openWindow(id: "browser") }
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Divider()

@@ -23,6 +23,57 @@ nonisolated enum ImportRunner {
         }
     }
 
+    /// Splits a pipe into lines at `\n` only. Stream JSON lines can be several megabytes
+    /// (images read by the model) and may contain other Unicode line separators inside strings.
+    static func lines(from handle: FileHandle) -> AsyncStream<String> {
+        AsyncStream(bufferingPolicy: .unbounded) { continuation in
+            let buffer = LineBuffer()
+            handle.readabilityHandler = { handle in
+                let data = handle.availableData
+                if data.isEmpty {
+                    handle.readabilityHandler = nil
+                    if let rest = buffer.flush() { continuation.yield(rest) }
+                    continuation.finish()
+                    return
+                }
+                for line in buffer.append(data) { continuation.yield(line) }
+            }
+        }
+    }
+
+    /// The raw stream of each run, kept for diagnosis in `<workspace>/logs/<session>.jsonl`.
+    static func rawLogURL(for sessionID: UUID, in workspace: URL) -> URL {
+        workspace.appending(path: "logs/\(sessionID.uuidString.lowercased()).jsonl", directoryHint: .notDirectory)
+    }
+
+    private static func rawLogHandle(for sessionID: UUID, in workspace: URL) -> FileHandle? {
+        let url = rawLogURL(for: sessionID, in: workspace)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard FileManager.default.createFile(atPath: url.path(percentEncoded: false), contents: nil) else { return nil }
+        return try? FileHandle(forWritingTo: url)
+    }
+
+    final class LineBuffer: @unchecked Sendable {
+        private var pending = Data()
+
+        func append(_ data: Data) -> [String] {
+            pending.append(data)
+            var lines: [String] = []
+            while let newline = pending.firstIndex(of: 0x0A) {
+                let line = pending[pending.startIndex..<newline]
+                lines.append(String(decoding: line, as: UTF8.self))
+                pending.removeSubrange(pending.startIndex...newline)
+            }
+            return lines
+        }
+
+        func flush() -> String? {
+            guard !pending.isEmpty else { return nil }
+            defer { pending.removeAll() }
+            return String(decoding: pending, as: UTF8.self)
+        }
+    }
+
     @concurrent
     static func run(
         input: ImportInput,
@@ -62,15 +113,15 @@ nonisolated enum ImportRunner {
             String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         }
 
+        let rawLog = rawLogHandle(for: sessionID, in: configuration.workspace)
+        defer { try? rawLog?.close() }
+
         await withTaskCancellationHandler {
-            do {
-                for try await line in output.fileHandleForReading.bytes.lines {
-                    for event in ImportEventDecoder.decode(line) {
-                        await onEvent(event)
-                    }
+            for await line in lines(from: output.fileHandleForReading) {
+                rawLog?.write(Data((line + "\n").utf8))
+                for event in ImportEventDecoder.decode(line) {
+                    await onEvent(event)
                 }
-            } catch {
-                // The pipe closes when the process ends or is terminated.
             }
         } onCancel: {
             box.cancel()

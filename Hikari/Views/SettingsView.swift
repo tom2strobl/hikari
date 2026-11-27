@@ -83,6 +83,16 @@ private struct ImportSettingsView: View {
                                 .font(.caption)
                                 .foregroundStyle(status.isLoggedIn ? .secondary : Color.orange)
                         }
+                        if let version = queue.cliVersion {
+                            Text(version)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let expires = queue.authStatus?.expiresAt {
+                            Text("Anmeldung gültig bis \(expires.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 Picker("Modell", selection: $model) {

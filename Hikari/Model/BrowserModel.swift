@@ -7,6 +7,19 @@ nonisolated enum BrowserLayout: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 }
 
+enum InspectorTab: String, CaseIterable, Identifiable {
+    case info, importer
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .info: "Informationen"
+        case .importer: "Import"
+        }
+    }
+}
+
 struct EntryRoute: Hashable {
     var id: InspirationEntry.ID
 }
@@ -24,6 +37,9 @@ final class BrowserModel {
     var selection: Set<InspirationEntry.ID> = []
     var path: [EntryRoute] = []
     var isInspectorPresented = true
+    var inspectorTab: InspectorTab = .info
+    /// Incremented to move keyboard focus to the import drop zone.
+    var importFocusRequest = 0
     var quickLookURL: URL?
     var quickLookURLs: [URL] = []
     /// Incremented to ask the window to focus its search field.
@@ -89,6 +105,12 @@ final class BrowserModel {
         let id = results[next].id
         selection = [id]
         if !path.isEmpty { path = [EntryRoute(id: id)] }
+    }
+
+    func showImport() {
+        isInspectorPresented = true
+        inspectorTab = .importer
+        importFocusRequest += 1
     }
 
     // MARK: Filters

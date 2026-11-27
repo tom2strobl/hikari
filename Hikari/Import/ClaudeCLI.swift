@@ -146,6 +146,8 @@ nonisolated enum ClaudeCLI {
         for prefix in [root, scratchPath] {
             for rm in ["rm", "rm -f", "rm -r", "rm -rf"] {
                 tools.append("Bash(\(rm) \(prefix)/*)")
+                tools.append("Bash(\(rm) \"\(prefix)/*)")
+                tools.append("Bash(\(rm) '\(prefix)/*)")
             }
         }
         return tools
@@ -188,6 +190,7 @@ nonisolated enum ClaudeCLI {
         var isLoggedIn: Bool
         var method: String?
         var signInEnds: String?
+        var expiresAt: Date?
         var message: String
     }
 
@@ -202,12 +205,22 @@ nonisolated enum ClaudeCLI {
         }
         let method = fields["Login method"]
         let loggedIn = result.status == 0 && method != nil
+        let ends = fields["Sign-in ends"]
         return AuthStatus(
             isLoggedIn: loggedIn,
             method: method,
-            signInEnds: fields["Sign-in ends"],
+            signInEnds: ends,
+            expiresAt: ends.flatMap(expiryDate),
             message: loggedIn ? (method ?? "Angemeldet") : "Nicht angemeldet. Im Terminal „claude“ starten und mit /login anmelden."
         )
+    }
+
+    /// "between 2026-12-20 and 2026-12-23 (2026-12-23T01:50:58.187Z)" → the date in parentheses.
+    static func expiryDate(_ text: String) -> Date? {
+        guard let open = text.lastIndex(of: "("), let close = text.lastIndex(of: ")"), open < close else {
+            return ISODate.parse(text)
+        }
+        return ISODate.parse(String(text[text.index(after: open)..<close]))
     }
 
     static func version(executable: URL) -> String? {

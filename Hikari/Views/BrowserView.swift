@@ -92,7 +92,7 @@ struct BrowserView: View {
         }
 
         ToolbarItem {
-            ImportToolbarButton()
+            ImportToolbarButton(browser: browser)
         }
 
         ToolbarItemGroup {

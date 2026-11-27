@@ -169,6 +169,19 @@ final class ImportQueue {
         }
     }
 
+    /// Something that keeps imports from working, shown above the drop zone. `nil` when all is fine.
+    var problem: String? {
+        if executable == nil { return "Claude Code wurde nicht gefunden. In den Einstellungen unter Import den Pfad angeben." }
+        if !ClaudeCLI.isSkillInstalled { return "Der Skill /inspiration fehlt unter ~/.claude/skills/inspiration." }
+        guard let authStatus else { return nil }
+        if !authStatus.isLoggedIn { return authStatus.message }
+        if let expires = authStatus.expiresAt, expires.timeIntervalSinceNow < 7 * 86_400 {
+            let when = expires.formatted(.relative(presentation: .named))
+            return "Die Claude-Anmeldung läuft \(when) ab. Im Terminal „claude“ starten und /login ausführen."
+        }
+        return nil
+    }
+
     var runningCount: Int { jobs.count { if case .running = $0.status { true } else { false } } }
     var activeCount: Int { jobs.count(where: \.status.isActive) }
     var hasFinishedJobs: Bool { jobs.contains { !$0.status.isActive } }
@@ -256,6 +269,7 @@ final class ImportQueue {
     private func removeScratch(of job: ImportJob) {
         let scratch = Self.workspace.appending(path: "scratch/\(job.sessionID.uuidString.lowercased())", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: scratch)
+        try? FileManager.default.removeItem(at: ImportRunner.rawLogURL(for: job.sessionID, in: Self.workspace))
     }
 
     /// Moves the folder of a failed or cancelled import to the Trash, so it can be restored.
@@ -342,7 +356,12 @@ final class ImportQueue {
             job.activity = "Start fehlgeschlagen"
             job.append(.error, message)
         case .exited(let status, let stderr):
-            if job.status.isActive {
+            if job.status.isActive, status == 0, let folder = job.entryFolder,
+               FileManager.default.fileExists(atPath: folder.appending(path: LibraryScanner.metadataFileName).path(percentEncoded: false)) {
+                job.status = .succeeded
+                job.activity = "Fertig"
+                job.append(.warning, "Claude Code endete ohne Abschlussmeldung, der Eintrag ist aber vollständig gespeichert.")
+            } else if job.status.isActive {
                 let message = stderr.isEmpty ? "Claude Code endete mit Status \(status) ohne Ergebnis." : stderr
                 job.status = .failed(message)
                 job.activity = "Fehlgeschlagen"

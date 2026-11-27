@@ -2,8 +2,32 @@ import SwiftUI
 
 struct InspectorView: View {
     @Bindable var browser: BrowserModel
+    @Environment(ImportQueue.self) private var queue
 
     var body: some View {
+        VStack(spacing: 0) {
+            Picker("Seitenleiste", selection: $browser.inspectorTab) {
+                Text(InspectorTab.info.title).tag(InspectorTab.info)
+                Text(queue.activeCount > 0 ? "Import (\(queue.activeCount))" : InspectorTab.importer.title)
+                    .tag(InspectorTab.importer)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+
+            switch browser.inspectorTab {
+            case .info:
+                info
+                    .frame(maxHeight: .infinity)
+            case .importer:
+                ImportPanel(browser: browser)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var info: some View {
         if let entry = browser.currentEntry {
             EntryInfoView(browser: browser, entry: entry)
                 .id(entry.id)

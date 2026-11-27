@@ -4,7 +4,6 @@ import SwiftUI
 struct ContentView: View {
     @Environment(Library.self) private var library
     @Environment(ImportQueue.self) private var importQueue
-    @Environment(\.openWindow) private var openWindow
     @State private var browser: BrowserModel
     @FocusState private var isSearchFocused: Bool
 
@@ -75,8 +74,14 @@ struct ContentView: View {
         .dropDestination(for: URL.self) { urls, _ in
             let inputs = urls.compactMap(ImportInput.make(from:))
             guard importQueue.enqueue(inputs) > 0 else { return false }
-            openWindow(id: ImportWindow.id)
+            browser.showImport()
             return true
+        }
+        .onOpenURL { url in
+            // `open -a Hikari <link>`, Shortcuts or a file dropped on the Dock icon starts an import.
+            guard let input = ImportInput.make(from: url) else { return }
+            importQueue.enqueue([input])
+            browser.showImport()
         }
         .onChange(of: library.requestedEntryID) {
             if let id = library.consumeShowRequest() { browser.open(id) }

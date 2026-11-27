@@ -1,6 +1,6 @@
 # Import über Claude Code mit dem `/inspiration`-Skill
 
-Stand: 27.11.2026, Claude Code 2.1.331 unter `~/.local/bin/claude`. Umgesetzt im Import-Fenster (⌘N), siehe Abschnitt „Umsetzung“ am Ende; der Rest dieses Dokuments ist die Recherche davor.
+Stand: 27.11.2026, Claude Code 2.1.331 unter `~/.local/bin/claude`. Umgesetzt im Import-Tab der rechten Seitenleiste (⌘N), siehe Abschnitt „Umsetzung“ am Ende; der Rest dieses Dokuments ist die Recherche davor.
 
 ## Ergebnis
 
@@ -66,6 +66,8 @@ Der neue Ordner taucht dank FSEvents ohnehin sofort als „Wird gespeichert“ a
 - `Hikari/Import/ImportRunner.swift`: startet `claude -p "/inspiration <eingabe>" --output-format stream-json --verbose --session-id <uuid> --permission-prompts none …` im Arbeitsordner `~/Library/Application Support/Hikari/Import`, Zwischenstände unter `scratch/<sitzung>`, nach Erfolg gelöscht.
 - `Hikari/Import/ImportEvent.swift`: übersetzt den Ereignisstrom in Schritte (`task_summary`, Werkzeugaufrufe, Skript-Befehle wie `website` oder `meta`), erkennt den Eintragsordner aus der Ausgabe von `inspo.py new` und aus der Zeile `HIKARI_ENTRY:` im Bericht.
 - `Hikari/Import/ImportQueue.swift`: Warteschlange mit Abbrechen, erneutem Versuch, Papierkorb für unvollständige Ordner, Dock-Badge, Abbruch aller Läufe beim Beenden.
-- Oberfläche: Import-Fenster (⌘N, Plus-Knopf, Links und Dateien aufs Hauptfenster ziehen), Einstellungen → Import für Programmpfad, Modell, Berechtigungen und Anzahl gleichzeitiger Importe.
+- Oberfläche: Import-Tab in der rechten Seitenleiste mit fokussierbarer Ablage (⌘V, mehrere Links werden einzeln importiert, Dateien ablegen), Plus-Knopf, ⌘N, Ziehen aufs Fenster und `open -a Hikari <link>`. Dort erscheinen nur Probleme (Programm oder Skill fehlt, nicht angemeldet, Anmeldung läuft in unter 7 Tagen ab). Version und Anmeldung stehen in Einstellungen → Import, zusammen mit Programmpfad, Modell, Berechtigungen und Anzahl gleichzeitiger Importe.
+- Rohprotokoll jedes Laufs unter `~/Library/Application Support/Hikari/Import/logs/<sitzung>.jsonl`, gelöscht beim Entfernen des Imports aus der Liste.
+- Fehlt das Abschlussereignis, der Eintragsordner hat aber eine `metadata.json`, gilt der Import als erfolgreich (mit Hinweis im Protokoll).
 - Berechtigungen: Standard ist `dontAsk` mit einer Freigabeliste (Skript, uv, uvx, yt-dlp, ffmpeg, Dateien lesen und schreiben, Löschen nur im Bibliotheks- und Arbeitsordner). Abgelehnte Aufrufe stehen im Protokoll; dann Auto-Modus oder „Alles erlauben“ wählen.
 - Ein unterbrochener Lauf lässt sich im Terminal mit `claude --resume <sitzung>` fortsetzen (Kontextmenü „Befehl zum Fortsetzen kopieren“).
