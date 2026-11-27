@@ -294,7 +294,12 @@ final class PlayerSurfaceView: NSView, NSDraggingSource {
     override func scrollWheel(with event: NSEvent) {
         let horizontal = abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) * 1.5
         guard horizontal, event.scrollingDeltaX != 0 else {
-            super.scrollWheel(with: event)
+            // SwiftUI does not route the event up the responder chain to its scroll view.
+            if let scrollView = enclosingScrollView {
+                scrollView.scrollWheel(with: event)
+            } else {
+                super.scrollWheel(with: event)
+            }
             return
         }
         let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaX : event.scrollingDeltaX * 8

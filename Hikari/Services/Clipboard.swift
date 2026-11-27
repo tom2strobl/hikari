@@ -80,8 +80,9 @@ enum Clipboard {
             add("Autor", [author.displayName, author.url?.absoluteString].compactMap(\.self).joined(separator: ", "))
         }
         add("Marke", entry.brand)
-        add("Erstellt", entry.createdAt?.formatted(.iso8601))
-        if entry.savedAt != .distantPast { add("Gespeichert", entry.savedAt.formatted(.iso8601)) }
+        let dateStyle = Date.ISO8601FormatStyle(timeZone: .current)
+        add("Erstellt", entry.createdAt?.formatted(dateStyle))
+        if entry.savedAt != .distantPast { add("Gespeichert", entry.savedAt.formatted(dateStyle)) }
         add("Tags", entry.tags.joined(separator: ", "))
         add("Farben", entry.dominantColors.map(colorText).joined(separator: ", "))
         add("Akzentfarben", entry.accentColors.map(colorText).joined(separator: ", "))
