@@ -1,0 +1,285 @@
+import SwiftUI
+
+struct InspectorView: View {
+    @Bindable var browser: BrowserModel
+
+    var body: some View {
+        if let entry = browser.currentEntry {
+            EntryInfoView(browser: browser, entry: entry)
+                .id(entry.id)
+        } else if browser.selection.count > 1 {
+            ContentUnavailableView(
+                "\(browser.selection.count) Einträge ausgewählt",
+                systemImage: "square.stack",
+                description: Text("Wähle einen einzelnen Eintrag, um seine Informationen zu sehen.")
+            )
+        } else {
+            ContentUnavailableView(
+                "Kein Eintrag ausgewählt",
+                systemImage: "info.circle",
+                description: Text("Wähle einen Eintrag, um Beschreibung, Farben und Tags zu sehen.")
+            )
+        }
+    }
+}
+
+private struct EntryInfoView: View {
+    @Bindable var browser: BrowserModel
+    let entry: InspirationEntry
+
+    var body: some View {
+        Form {
+            if let long = entry.longDescription ?? entry.summary {
+                Section("Beschreibung") {
+                    Text(long)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Section("Quelle") {
+                if let kind = entry.kind { LabeledContent("Art", value: kind.title) }
+                if let platform = entry.platform { LabeledContent("Plattform", value: platform.title) }
+                if let author = entry.author, let name = author.displayName {
+                    LabeledContent("Autor") {
+                        if let url = author.url {
+                            Link(name, destination: url)
+                        } else {
+                            Text(name).textSelection(.enabled)
+                        }
+                    }
+                }
+                if let brand = entry.brand { LabeledContent("Marke", value: brand) }
+                if let language = entry.metadata?.language {
+                    LabeledContent("Sprache", value: Locale.current.localizedString(forLanguageCode: language) ?? language)
+                }
+                if let created = entry.createdAt {
+                    LabeledContent("Erstellt", value: created.formatted(date: .long, time: .shortened))
+                }
+                if entry.savedAt != .distantPast {
+                    LabeledContent("Gespeichert", value: entry.savedAt.formatted(date: .long, time: .shortened))
+                }
+                if let source = entry.metadata?.sourceURL {
+                    LinkRow(title: "Quelle", url: source)
+                }
+                if let final = entry.metadata?.finalURL, final.absoluteString.trimmingSlash != entry.metadata?.sourceURL?.absoluteString.trimmingSlash {
+                    LinkRow(title: "Ziel", url: final)
+                }
+                LabeledContent("Ordner") {
+                    Button(entry.id) { browser.revealInFinder([entry]) }
+                        .buttonStyle(.link)
+                        .help("Im Finder zeigen")
+                }
+            }
+
+            if !entry.dominantColors.isEmpty || !entry.accentColors.isEmpty {
+                Section("Farben") {
+                    if !entry.dominantColors.isEmpty {
+                        PaletteStrip(colors: entry.dominantColors)
+                            .frame(height: 18)
+                            .clipShape(.rect(cornerRadius: 4))
+                        SwatchGrid(colors: entry.dominantColors)
+                    }
+                    if !entry.accentColors.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Akzente").font(.caption).foregroundStyle(.secondary)
+                            SwatchGrid(colors: entry.accentColors)
+                        }
+                    }
+                }
+            }
+
+            if !entry.tags.isEmpty {
+                Section("Tags") {
+                    FlowLayout(spacing: 6) {
+                        ForEach(entry.tags, id: \.self) { tag in
+                            Button {
+                                browser.filter(byTag: tag)
+                            } label: {
+                                Text(tag)
+                                    .font(.caption)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(.quaternary, in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+                            .help("Alle Einträge mit „\(tag)“ zeigen")
+                            .accessibilityLabel("Tag \(tag)")
+                            .accessibilityHint("Filtert nach diesem Tag")
+                        }
+                    }
+                }
+            }
+
+            if let page = entry.metadata?.page {
+                Section("Website") {
+                    if let title = page.title { LabeledContent("Seitentitel", value: title) }
+                    if let description = page.description {
+                        LabeledContent("Beschreibung") { Text(description).textSelection(.enabled) }
+                    }
+                    if !page.webfonts.isEmpty {
+                        LabeledContent("Webfonts") { Text(page.webfonts.joined(separator: ", ")).textSelection(.enabled) }
+                    }
+                    if !page.fontStacks.isEmpty {
+                        LabeledContent("Font-Stacks") {
+                            Text(page.fontStacks.joined(separator: "\n"))
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                        }
+                    }
+                    if let image = page.ogImage { LinkRow(title: "Vorschaubild", url: image) }
+                    if let height = entry.metadata?.capture["page_height"]?.displayText {
+                        LabeledContent("Seitenhöhe", value: "\(height) px")
+                    }
+                }
+            }
+
+            if !entry.files.isEmpty {
+                Section("Dateien") {
+                    ForEach(entry.files) { file in
+                        FileRow(file: file) { browser.quickLook(file, in: entry) }
+                    }
+                }
+            }
+
+            if let notes = entry.metadata?.notes {
+                Section("Notizen") {
+                    Text(notes)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if let warnings = entry.metadata?.warnings, !warnings.isEmpty {
+                Section("Warnungen") {
+                    ForEach(warnings, id: \.self) { warning in
+                        Label(warning, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct LinkRow: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        LabeledContent(title) {
+            Link(destination: url) {
+                Text(url.absoluteString)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .multilineTextAlignment(.trailing)
+            }
+            .help(url.absoluteString)
+            .contextMenu {
+                Button("Link kopieren") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(url.absoluteString, forType: .string)
+                }
+            }
+        }
+    }
+}
+
+private struct FileRow: View {
+    let file: EntryFile
+    let onQuickLook: () -> Void
+
+    var body: some View {
+        Button(action: onQuickLook) {
+            HStack {
+                Image(systemName: symbol)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 18)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(file.name)
+                    Text(details)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if !file.isAvailable {
+                    Image(systemName: "icloud.and.arrow.down")
+                        .foregroundStyle(.secondary)
+                        .help("Wird noch von Dropbox geladen")
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!file.isAvailable)
+        .accessibilityLabel("\(file.name), \(details)")
+        .accessibilityHint(file.isAvailable ? "Quick Look" : "Wird noch von Dropbox geladen")
+    }
+
+    private var symbol: String {
+        switch file.mediaType {
+        case .image: file.role == .screenshot ? "rectangle.on.rectangle" : "photo"
+        case .video: file.role == .screencast ? "record.circle" : "film"
+        case .other: "doc"
+        }
+    }
+
+    private var details: String {
+        [
+            file.role.title,
+            file.dimensionsText,
+            file.durationText,
+            file.bytes.map { $0.formatted(.byteCount(style: .file)) },
+        ]
+        .compactMap(\.self)
+        .joined(separator: " · ")
+    }
+}
+
+private struct SwatchGrid: View {
+    let colors: [InspirationMetadata.PaletteColor]
+    @State private var copiedHex: String?
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], alignment: .leading, spacing: 10) {
+            ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(color.hex, forType: .string)
+                    copiedHex = color.hex
+                } label: {
+                    VStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(color.color)
+                            .frame(height: 30)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .strokeBorder(.separator, lineWidth: 0.5)
+                            }
+                        Text(copiedHex == color.hex ? "Kopiert" : color.hex.uppercased())
+                            .font(.caption2.monospaced())
+                        if let share = color.share {
+                            Text(share.formatted(.percent.precision(.fractionLength(0...1))))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .help("\(color.family.title): Hex-Wert kopieren")
+                .accessibilityLabel(color.accessibilityDescription)
+                .accessibilityHint("Kopiert den Hex-Wert")
+            }
+        }
+        .task(id: copiedHex) {
+            guard copiedHex != nil else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            copiedHex = nil
+        }
+    }
+}
+
+private extension String {
+    var trimmingSlash: String { hasSuffix("/") ? String(dropLast()) : self }
+}

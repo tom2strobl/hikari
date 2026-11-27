@@ -1,0 +1,57 @@
+import SwiftUI
+
+/// The preview image of an entry, rendered off the main thread and cached.
+struct EntryThumbnail: View {
+    let entry: InspirationEntry
+    var cornerRadius: CGFloat = 10
+
+    @State private var image: NSImage?
+    @State private var loadedKey: String?
+
+    var body: some View {
+        let file = entry.previewFile
+        Rectangle()
+            .fill(.quaternary)
+            .overlay(alignment: .top) {
+                if let image {
+                    Image(nsImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFill()
+                        .transition(.opacity)
+                } else {
+                    placeholder(for: file)
+                }
+            }
+            .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(.separator.opacity(0.6), lineWidth: 0.5)
+            }
+            .task(id: file?.cacheKey) {
+                guard let file else {
+                    image = nil
+                    return
+                }
+                if loadedKey != file.cacheKey { image = ThumbnailCache.shared.cached(file) }
+                if image == nil, let rendered = await ThumbnailCache.shared.thumbnail(for: file) {
+                    withAnimation(.easeOut(duration: 0.15)) { image = rendered }
+                }
+                loadedKey = file.cacheKey
+            }
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func placeholder(for file: EntryFile?) -> some View {
+        let symbol = switch entry.status {
+        case .saving: "arrow.down.circle.dotted"
+        case .unreadable: "exclamationmark.triangle"
+        case .ready: file?.isAvailable == false ? "icloud.and.arrow.down" : (entry.kind?.systemImage ?? "photo")
+        }
+        Image(systemName: symbol)
+            .font(.system(size: 28, weight: .light))
+            .foregroundStyle(.tertiary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
