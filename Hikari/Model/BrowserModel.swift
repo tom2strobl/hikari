@@ -181,16 +181,10 @@ final class BrowserModel {
     func copyLinks(_ entries: [InspirationEntry]? = nil) {
         let urls = (entries ?? selectedEntries).compactMap(\.sourceURL)
         guard !urls.isEmpty else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.writeObjects(urls.map { $0 as NSURL })
-        pasteboard.setString(urls.map(\.absoluteString).joined(separator: "\n"), forType: .string)
+        Clipboard.copy(urls: urls)
     }
 
     func itemProviders(_ entries: [InspirationEntry]? = nil) -> [NSItemProvider] {
-        (entries ?? selectedEntries).map { entry in
-            if let url = entry.sourceURL { return NSItemProvider(object: url as NSURL) }
-            return NSItemProvider(object: entry.folderURL as NSURL)
-        }
+        Clipboard.itemProviders(for: entries ?? selectedEntries)
     }
 }

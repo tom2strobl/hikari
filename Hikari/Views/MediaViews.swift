@@ -5,6 +5,7 @@ struct FullImageView: View {
     let file: EntryFile
     /// Pixels per point of the source; website captures are recorded at 2×.
     var pixelScale: CGFloat = 1
+    var cornerRadius: CGFloat = 8
     var onActivate: () -> Void = {}
 
     @State private var image: RenderedImage?
@@ -28,7 +29,7 @@ struct FullImageView: View {
             }
         }
         .frame(maxWidth: naturalWidth ?? .infinity)
-        .clipShape(.rect(cornerRadius: 8, style: .continuous))
+        .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
         .contentShape(.rect)
         .onTapGesture(perform: onActivate)
         .onDrag {

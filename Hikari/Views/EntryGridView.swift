@@ -142,9 +142,10 @@ struct EntryCard: View {
     @State private var scrubFraction: Double?
     @State private var thumbnailWidth: CGFloat = 1
 
+    /// The video behind the card: the preview itself, or a website's screencast.
     private var scrubbableVideo: EntryFile? {
-        guard let file = entry.previewFile, file.mediaType == .video, file.isAvailable else { return nil }
-        return file
+        if let file = entry.previewFile, file.mediaType == .video, file.isAvailable { return file }
+        return entry.screencasts.first { $0.isAvailable && $0.mediaType == .video }
     }
 
     var body: some View {
@@ -285,8 +286,16 @@ struct EntryContextMenu: View {
         }
         if entries.contains(where: { $0.sourceURL != nil }) {
             Button("Quelle im Browser öffnen") { browser.openSource(of: entries) }
-            Button("Link kopieren") { browser.copyLinks(entries) }
         }
         Button("Im Finder zeigen") { browser.revealInFinder(entries) }
+        Divider()
+        Button("Kopieren") { Clipboard.copy(entries: entries) }
+        Button("Als Text kopieren") { Clipboard.copy(text: Clipboard.summary(for: entries)) }
+        if entries.contains(where: { $0.sourceURL != nil }) {
+            Button("Link kopieren") { browser.copyLinks(entries) }
+        }
+        Button(entries.count == 1 ? "Ordnerpfad kopieren" : "Ordnerpfade kopieren") {
+            Clipboard.copy(text: entries.map { $0.folderURL.path(percentEncoded: false) }.joined(separator: "\n"))
+        }
     }
 }

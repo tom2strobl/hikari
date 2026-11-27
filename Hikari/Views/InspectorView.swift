@@ -44,6 +44,10 @@ private struct EntryInfoView: View {
                     LabeledContent("Autor") {
                         if let url = author.url {
                             Link(name, destination: url)
+                                .contextMenu {
+                                    Button("Name kopieren") { Clipboard.copy(text: name) }
+                                    Button("Link kopieren") { Clipboard.copy(urls: [url]) }
+                                }
                         } else {
                             Text(name).textSelection(.enabled)
                         }
@@ -104,6 +108,11 @@ private struct EntryInfoView: View {
                             }
                             .buttonStyle(.plain)
                             .help("Alle Einträge mit „\(tag)“ zeigen")
+                            .contextMenu {
+                                Button("Nach diesem Tag filtern") { browser.filter(byTag: tag) }
+                                Button("Kopieren") { Clipboard.copy(text: tag) }
+                                Button("Alle Tags kopieren") { Clipboard.copy(text: entry.tags.joined(separator: ", ")) }
+                            }
                             .accessibilityLabel("Tag \(tag)")
                             .accessibilityHint("Filtert nach diesem Tag")
                         }
@@ -138,6 +147,7 @@ private struct EntryInfoView: View {
                 Section("Dateien") {
                     ForEach(entry.files) { file in
                         FileRow(file: file) { browser.quickLook(file, in: entry) }
+                            .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
                     }
                 }
             }
@@ -177,10 +187,7 @@ private struct LinkRow: View {
             }
             .help(url.absoluteString)
             .contextMenu {
-                Button("Link kopieren") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(url.absoluteString, forType: .string)
-                }
+                Button("Link kopieren") { Clipboard.copy(urls: [url]) }
             }
         }
     }
@@ -246,8 +253,7 @@ private struct SwatchGrid: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], alignment: .leading, spacing: 10) {
             ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
                 Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(color.hex, forType: .string)
+                    Clipboard.copy(text: color.hex)
                     copiedHex = color.hex
                 } label: {
                     VStack(spacing: 4) {
@@ -269,6 +275,13 @@ private struct SwatchGrid: View {
                 }
                 .buttonStyle(.plain)
                 .help("\(color.family.title): Hex-Wert kopieren")
+                .contextMenu {
+                    Button("Hex kopieren") { Clipboard.copy(text: color.hex) }
+                    Button("RGB kopieren") {
+                        Clipboard.copy(text: "rgb(\(Int((color.red * 255).rounded())), \(Int((color.green * 255).rounded())), \(Int((color.blue * 255).rounded())))")
+                    }
+                    Button("Ganze Palette kopieren") { Clipboard.copy(text: colors.map(\.hex).joined(separator: ", ")) }
+                }
                 .accessibilityLabel(color.accessibilityDescription)
                 .accessibilityHint("Kopiert den Hex-Wert")
             }

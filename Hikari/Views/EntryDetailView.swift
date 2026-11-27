@@ -101,21 +101,38 @@ struct EntryDetailView: View {
     private func websiteMedia(_ entry: InspirationEntry) -> some View {
         ForEach(entry.screencasts) { file in
             section("Screencast", detail: [file.durationText, file.dimensionsText].compactMap(\.self).joined(separator: " · ")) {
-                VideoPlayerView(file: file, maxHeight: 900) { browser.quickLook(file, in: entry) }
+                VideoPlayerView(
+                    file: file,
+                    maxHeight: 900,
+                    menuActions: { MediaAction.actions(for: file, in: entry, browser: browser) }
+                ) { browser.quickLook(file, in: entry) }
             }
         }
         let screenshots = entry.screenshots
         if !screenshots.isEmpty {
             section(screenshots.count == 1 ? "Screenshot" : "Screenshots", detail: screenshotDetail(entry)) {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    ForEach(Array(screenshots.enumerated()), id: \.element.id) { index, file in
-                        VStack(alignment: .leading, spacing: 6) {
-                            if screenshots.count > 1 {
-                                Text("Segment \(index + 1) von \(screenshots.count)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                if screenshots.count > 1, !isViewportTiles(entry) {
+                    // Full-page captures are cut into segments; show them seamlessly as one page.
+                    LazyVStack(spacing: 0) {
+                        ForEach(screenshots) { file in
+                            FullImageView(file: file, pixelScale: 2, cornerRadius: 0) { browser.quickLook(file, in: entry) }
+                                .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
+                        }
+                    }
+                    .frame(maxWidth: screenshots.first?.width.map { CGFloat($0) / 2 } ?? .infinity)
+                    .clipShape(.rect(cornerRadius: 8, style: .continuous))
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 20) {
+                        ForEach(Array(screenshots.enumerated()), id: \.element.id) { index, file in
+                            VStack(alignment: .leading, spacing: 6) {
+                                if screenshots.count > 1 {
+                                    Text("Kachel \(index + 1) von \(screenshots.count)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                FullImageView(file: file, pixelScale: 2) { browser.quickLook(file, in: entry) }
+                                    .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
                             }
-                            FullImageView(file: file, pixelScale: 2) { browser.quickLook(file, in: entry) }
                         }
                     }
                 }
@@ -127,6 +144,10 @@ struct EntryDetailView: View {
         }
     }
 
+    private func isViewportTiles(_ entry: InspirationEntry) -> Bool {
+        entry.metadata?.capture["screenshot_mode"]?.displayText == "viewport-tiles"
+    }
+
     private func screenshotDetail(_ entry: InspirationEntry) -> String {
         let mode = entry.metadata?.capture["screenshot_mode"]?.displayText
         let label: String? = switch mode {
@@ -134,7 +155,9 @@ struct EntryDetailView: View {
         case "full-page": "ganze Seite"
         default: mode
         }
-        return [label, "Klicken für Quick Look"].compactMap(\.self).joined(separator: " · ")
+        let segments = entry.screenshots.count > 1 && !isViewportTiles(entry)
+            ? "\(entry.screenshots.count) Segmente nahtlos zusammengesetzt" : nil
+        return [label, segments, "Klicken für Quick Look"].compactMap(\.self).joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -189,10 +212,15 @@ struct EntryDetailView: View {
                             browser.quickLook(file, in: entry)
                         }
                         .frame(maxHeight: file.role == .linkCard ? 320 : nil)
+                        .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
                     case .video:
-                        VideoPlayerView(file: file) { browser.quickLook(file, in: entry) }
+                        VideoPlayerView(
+                            file: file,
+                            menuActions: { MediaAction.actions(for: file, in: entry, browser: browser) }
+                        ) { browser.quickLook(file, in: entry) }
                     case .other:
                         OtherFileView(entry: entry, file: file) { browser.quickLook(file, in: entry) }
+                            .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
                     }
                     caption(for: file)
                 }

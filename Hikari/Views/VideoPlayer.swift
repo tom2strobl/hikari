@@ -93,6 +93,7 @@ final class PlaybackController {
 struct VideoPlayerView: View {
     let file: EntryFile
     var maxHeight: CGFloat = 720
+    var menuActions: () -> [MediaAction] = { [] }
     var onQuickLook: () -> Void = {}
 
     @State private var controller: PlaybackController?
@@ -106,6 +107,7 @@ struct VideoPlayerView: View {
                         controller: controller,
                         fileURL: file.url,
                         dragImage: ThumbnailCache.shared.cached(file),
+                        menuActions: menuActions,
                         onDoubleClick: onQuickLook
                     )
                 } else {
@@ -228,6 +230,7 @@ private struct PlayerSurface: NSViewRepresentable {
     let controller: PlaybackController
     let fileURL: URL
     let dragImage: NSImage?
+    let menuActions: () -> [MediaAction]
     let onDoubleClick: () -> Void
 
     func makeNSView(context: Context) -> PlayerSurfaceView {
@@ -246,6 +249,7 @@ private struct PlayerSurface: NSViewRepresentable {
         view.dragImage = dragImage
         view.onClick = { [controller] in controller.togglePlayback() }
         view.onDoubleClick = onDoubleClick
+        view.menuActions = menuActions
         view.onHorizontalScroll = { [controller] delta, width in
             guard controller.duration > 0, width > 0 else { return }
             controller.seek(by: -delta * controller.duration / width)
@@ -264,6 +268,7 @@ final class PlayerSurfaceView: NSView, NSDraggingSource {
     var onClick: () -> Void = {}
     var onDoubleClick: () -> Void = {}
     var onHorizontalScroll: (CGFloat, CGFloat) -> Void = { _, _ in }
+    var menuActions: () -> [MediaAction] = { [] }
 
     private var mouseDownLocation: NSPoint?
     private var didDrag = false
@@ -294,6 +299,11 @@ final class PlayerSurfaceView: NSView, NSDraggingSource {
         }
         let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaX : event.scrollingDeltaX * 8
         onHorizontalScroll(delta, bounds.width)
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let actions = menuActions()
+        return actions.isEmpty ? nil : MediaAction.menu(for: actions)
     }
 
     override func mouseDown(with event: NSEvent) {

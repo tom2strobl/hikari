@@ -5,11 +5,12 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 ## Funktionen
 
 - Lädt jeden Unterordner `JJJJ-MM-TT_HH-MM-SS` (optional mit `_2` usw.) als Eintrag und liest dessen `metadata.json` tolerant: fehlende oder unerwartete Felder brechen nichts.
-- Raster mit Vorschaubild (erstes Bild, Screenshot oder Video-Frame, Farbpalette, Plattform, Dauer) oder sortierbare Liste. Bei Videos scrubbt die Mausposition beim Überfahren durch das Video; erst dann entsteht ein Player, sonst zeigt die Karte das zwischengespeicherte Standbild.
+- Raster mit Vorschaubild (erstes Bild, Screenshot oder Video-Frame, Farbpalette, Plattform, Dauer) oder sortierbare Liste. Bei Videos und beim Screencast von Websites scrubbt die Mausposition beim Überfahren durch das Video; erst dann entsteht ein Player, sonst zeigt die Karte das zwischengespeicherte Standbild.
 - Volltextsuche über Titel, Kurz- und Langbeschreibung, Tags, Autor, Marke, Post-Text, Thread-Teile, Notizen und Quell-URL; unabhängig von Groß- und Kleinschreibung, Akzenten und ß/ss.
 - Suche oben in der Seitenleiste. Filter: Art, Plattform und Marke in der Seitenleiste, Tags und Farben als Such-Tokens (Vorschläge beim Tippen, Tag-Popover mit Zählern, Farbmenü).
-- Detailansicht: Bilder in voller Auflösung, Videos und Screencasts mit Bedienleiste unter dem Bild (Klick auf das Video startet und stoppt, horizontales Wischen spult, vertikales scrollt die Seite, Doppelklick öffnet Quick Look), lange Screenshots und Viewport-Kacheln untereinander scrollbar, Thread-Teile mit Text und Links.
+- Detailansicht: Bilder in voller Auflösung, Videos und Screencasts mit Bedienleiste unter dem Bild (Klick auf das Video startet und stoppt, horizontales Wischen spult, vertikales scrollt die Seite, Doppelklick öffnet Quick Look), Ganzseiten-Segmente nahtlos zu einer langen Seite zusammengesetzt, Viewport-Kacheln einzeln untereinander, Thread-Teile mit Text und Links.
 - Bilder und Videos lassen sich aus Raster, Detailansicht und Dateiliste in andere Apps ziehen; exportiert wird die Originaldatei.
+- Kontextmenüs auf Einträgen, Medien, Dateien, Tags, Farben und Links. „Kopieren“ (auch ⌘C) legt die Mediendateien und eine Markdown-Zusammenfassung mit Quelle, Beschreibung, Tags, Farben und absoluten Pfaden in die Zwischenablage: Finder und Chat-Apps bekommen die Dateien, Textfelder und Agents den Text. Bei Bildern gibt es zusätzlich „Bild kopieren“ für Apps, die nur Bitmaps annehmen.
 - Inspektor: Beschreibung, Quelle und Autor mit Links, Farbpalette mit Anteilen (Klick kopiert den Hex-Wert), Tags (Klick filtert), Website-Infos mit Webfonts, Dateiliste, Notizen und Warnungen.
 - Live-Aktualisierung per FSEvents: neue, geänderte und gelöschte Einträge erscheinen sofort. Ordner ohne `metadata.json` zeigt Hikari als „Wird gespeichert“, Dateien, die Dropbox noch nicht geliefert hat, als Platzhalter.
 - Quick Look (Leertaste oder ⌘Y), Dark Mode, VoiceOver-Beschriftungen.
@@ -30,7 +31,8 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 | ⌥⌘I | Informationen ein- oder ausblenden |
 | ⇧⌘O | Quelle im Browser öffnen |
 | ⇧⌘R | Im Finder zeigen |
-| ⌘C, ⇧⌘C | Link kopieren |
+| ⌘C | Eintrag kopieren (Dateien und Text) |
+| ⇧⌘C | Link kopieren |
 | ⌘R | Neu laden |
 
 ## Bauen und starten
