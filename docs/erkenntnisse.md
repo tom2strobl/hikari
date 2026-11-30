@@ -91,6 +91,17 @@ Ausprobiert, ohne brauchbares Ergebnis:
 
 Für einen eigenen Vorschau-Inhalt gibt es bei Drag-Containern keine API, nur die Formation. Stand: Verhalten wie in `4eca946`, Versatz während des Ziehens, korrekt über der Ziel-Zeile.
 
+## Performance
+
+Gemessen mit einer synthetischen Bibliothek aus 2.000 Einträgen (Kopien echter `metadata.json`), Release-Build:
+
+- `String.contains` vergleicht Graphem für Graphem und brauchte für die Suche 181 ms pro Tastendruck. Suchtext und Suchwörter sind gleich gefaltet, deshalb liefert eine Byte-Suche (`memmem` auf UTF-8) dieselben Treffer in 7,7 ms.
+- Das Dekodieren der `metadata.json` (tolerantes Decoding) kostet zwei Drittel des Kaltstarts. Ordner parallel lesen (`DispatchQueue.concurrentPerform`, Ergebnisse in einem `Mutex`) senkt den Scan von 2,2 s auf 0,9 s.
+- `.contextMenu { … }` baut seinen Inhalt sofort beim Rendern der Karte, nicht erst beim Öffnen. Was das Menü berechnet (etwa die ausgewählten Einträge), gehört deshalb in den `body` einer eigenen kleinen View, sonst kostet jede Auswahländerung O(sichtbare Karten × Einträge).
+- Hover-Zustand, der sich bei jeder Mausbewegung ändert, gehört in eine eigene kleine View; liegt er in der Karte, wird bei jeder Bewegung die ganze Karte neu ausgewertet.
+- Bilder aus dem Speicher-Cache im `init` der View als Anfangszustand setzen, nicht erst im `.task`; sonst zeigt jede Karte beim Zurückscrollen einen Frame lang den Platzhalter.
+- Für solche Messungen: Testziel mit `-configuration Release ENABLE_TESTABILITY=YES ENABLE_HARDENED_RUNTIME=NO`, sonst lädt das Test-Bundle nicht. `print` aus Tests landet nicht in der xcodebuild-Ausgabe; Messwerte in eine Datei schreiben.
+
 ## Zwischenablage
 
 - „Kopieren“ legt pro Datei ein `NSPasteboardItem` mit `.fileURL` an, das erste zusätzlich mit einer Markdown-Zusammenfassung als Text. Finder und Chat-Apps bekommen Dateien, Textfelder und Agents den Text.

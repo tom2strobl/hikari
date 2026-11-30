@@ -60,7 +60,9 @@ struct HikariCommands: Commands {
         }
 
         CommandMenu("Eintrag") {
-            let hasEntry = browser?.selectedEntries.isEmpty == false
+            let selected = browser?.selectedEntries ?? []
+            let hasEntry = !selected.isEmpty
+            let hasSource = selected.contains { $0.sourceURL != nil }
             Button("Öffnen") { browser?.openSelection() }
                 .keyboardShortcut("o")
                 .disabled(!hasEntry || browser?.isShowingDetail == true)
@@ -80,13 +82,13 @@ struct HikariCommands: Commands {
                 .disabled(!hasEntry)
             Button("Quelle im Browser öffnen") { browser?.openSource() }
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-                .disabled(browser?.selectedEntries.contains { $0.sourceURL != nil } != true)
+                .disabled(!hasSource)
             Button("Im Finder zeigen") { browser?.revealInFinder() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(!hasEntry)
             Button("Link kopieren") { browser?.copyLinks() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
-                .disabled(browser?.selectedEntries.contains { $0.sourceURL != nil } != true)
+                .disabled(!hasSource)
         }
     }
 }

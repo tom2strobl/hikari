@@ -103,6 +103,15 @@ struct BrandIcon: View {
 
     @State private var image: NSImage?
 
+    /// Sidebar rows are rebuilt often; decoded icons are kept so a row never flashes its letter.
+    private static let cache = NSCache<NSString, NSImage>()
+
+    init(brand: String, favicon: EntryFile?) {
+        self.brand = brand
+        self.favicon = favicon
+        if let favicon { _image = State(initialValue: Self.cache.object(forKey: favicon.cacheKey as NSString)) }
+    }
+
     var body: some View {
         Group {
             if let image {
@@ -126,7 +135,15 @@ struct BrandIcon: View {
                 image = nil
                 return
             }
-            image = NSImage(contentsOf: favicon.url)
+            let key = favicon.cacheKey as NSString
+            if let cached = Self.cache.object(forKey: key) {
+                image = cached
+            } else if let loaded = NSImage(contentsOf: favicon.url) {
+                Self.cache.setObject(loaded, forKey: key)
+                image = loaded
+            } else {
+                image = nil
+            }
         }
         .accessibilityHidden(true)
     }

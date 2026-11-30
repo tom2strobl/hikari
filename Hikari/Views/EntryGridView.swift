@@ -28,7 +28,7 @@ struct EntryGridView: View {
                         .draggable(containerItemID: entry.id)
                         .onTapGesture(count: 2) { browser.open(entry.id) }
                         .simultaneousGesture(TapGesture().onEnded { select(entry.id) })
-                        .contextMenu { EntryContextMenu(browser: browser, entries: contextEntries(for: entry)) }
+                        .contextMenu { GridContextMenu(browser: browser, entry: entry, entries: entries) }
                         .accessibilityAction { browser.open(entry.id) }
                         .accessibilityAction(named: "Quick Look") {
                             browser.selection = [entry.id]
@@ -93,10 +93,6 @@ struct EntryGridView: View {
         .accessibilityLabel("Einträge")
     }
 
-    private func contextEntries(for entry: InspirationEntry) -> [InspirationEntry] {
-        browser.selection.contains(entry.id) ? entries.filter { browser.selection.contains($0.id) } : [entry]
-    }
-
     private func select(_ id: InspirationEntry.ID) {
         isFocused = true
         let modifiers = NSEvent.modifierFlags
@@ -145,12 +141,25 @@ struct EntryGridView: View {
     }
 }
 
-struct EntryCard: View {
+/// The context menu of a grid card. Which entries it acts on is only worked out when the menu
+/// opens, not for every card each time the selection changes.
+private struct GridContextMenu: View {
+    let browser: BrowserModel
+    let entry: InspirationEntry
+    let entries: [InspirationEntry]
+
+    var body: some View {
+        let selection = browser.selection
+        EntryContextMenu(
+            browser: browser,
+            entries: selection.contains(entry.id) ? entries.filter { selection.contains($0.id) } : [entry]
+        )
+    }
+}
+
+struct EntryCard: View, Equatable {
     let entry: InspirationEntry
     let isSelected: Bool
-
-    @State private var scrubFraction: Double?
-    @State private var thumbnailWidth: CGFloat = 1
 
     /// The video behind the card: the preview itself, or a website's screencast.
     private var scrubbableVideo: EntryFile? {
@@ -163,20 +172,7 @@ struct EntryCard: View {
             EntryThumbnail(entry: entry)
                 .aspectRatio(4 / 3, contentMode: .fit)
                 .overlay {
-                    if let file = scrubbableVideo, let scrubFraction {
-                        HoverScrubOverlay(file: file, fraction: scrubFraction)
-                            .clipShape(.rect(cornerRadius: 10, style: .continuous))
-                    }
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { thumbnailWidth = max($0, 1) }
-                .onContinuousHover { phase in
-                    guard scrubbableVideo != nil else { return }
-                    switch phase {
-                    case .active(let location):
-                        scrubFraction = min(max(location.x / thumbnailWidth, 0), 1)
-                    case .ended:
-                        scrubFraction = nil
-                    }
+                    if let video = scrubbableVideo { HoverScrubLayer(video: video) }
                 }
                 .overlay(alignment: .bottomLeading) { kindBadge.padding(7) }
                 .overlay(alignment: .bottomTrailing) { mediaBadge.padding(7) }
@@ -258,6 +254,35 @@ struct EntryCard: View {
         } else if let count = entry.mediaCountText {
             Label(count, systemImage: "square.stack").badgeStyle()
         }
+    }
+}
+
+/// Tracks the pointer over a video card and shows the scrubbed frame. The pointer position is
+/// state of this layer alone, so moving the mouse redraws the layer and not the whole card.
+private struct HoverScrubLayer: View {
+    let video: EntryFile
+
+    @State private var fraction: Double?
+    @State private var width: CGFloat = 1
+
+    var body: some View {
+        Color.clear
+            .contentShape(.rect)
+            .overlay {
+                if let fraction {
+                    HoverScrubOverlay(file: video, fraction: fraction)
+                        .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let location):
+                    fraction = min(max(location.x / width, 0), 1)
+                case .ended:
+                    fraction = nil
+                }
+            }
     }
 }
 

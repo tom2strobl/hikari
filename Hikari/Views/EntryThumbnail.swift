@@ -8,6 +8,17 @@ struct EntryThumbnail: View {
     @State private var image: NSImage?
     @State private var loadedKey: String?
 
+    init(entry: InspirationEntry, cornerRadius: CGFloat = 10) {
+        self.entry = entry
+        self.cornerRadius = cornerRadius
+        // A thumbnail that is already in memory shows in the first frame, so cards scrolling back
+        // into view do not flash the placeholder.
+        if let file = entry.previewFile, let cached = ThumbnailCache.shared.cached(file) {
+            _image = State(initialValue: cached)
+            _loadedKey = State(initialValue: file.cacheKey)
+        }
+    }
+
     var body: some View {
         let file = entry.previewFile
         Rectangle()

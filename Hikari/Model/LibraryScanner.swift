@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Reads entry folders from disk. Everything here is synchronous and runs off the main actor.
 nonisolated enum LibraryScanner {
@@ -114,18 +115,32 @@ nonisolated enum LibraryScanner {
         guard let names = entryFolderNames(in: root) else { return nil }
         var result: [String: InspirationEntry] = [:]
         result.reserveCapacity(names.count)
+        var toRead: [String] = []
         for name in names {
             if let changed, !changed.contains(name), let existing = previous[name], existing.status != .saving {
                 result[name] = existing
-                continue
-            }
-            let folder = root.appending(path: name, directoryHint: .isDirectory)
-            guard let listing = listing(of: folder) else { continue }
-            if let existing = previous[name], existing.signature == listing.signature, existing.status != .saving {
-                result[name] = existing
             } else {
-                result[name] = loadEntry(named: name, in: root, listing: listing)
+                toRead.append(name)
             }
+        }
+        // Listing a folder and decoding its metadata is independent per folder, so a cold start
+        // with many entries reads them on all cores.
+        let pending = toRead
+        let read = Mutex([InspirationEntry?](repeating: nil, count: pending.count))
+        DispatchQueue.concurrentPerform(iterations: pending.count) { index in
+            let name = pending[index]
+            let folder = root.appending(path: name, directoryHint: .isDirectory)
+            guard let listing = listing(of: folder) else { return }
+            let entry: InspirationEntry
+            if let existing = previous[name], existing.signature == listing.signature, existing.status != .saving {
+                entry = existing
+            } else {
+                entry = loadEntry(named: name, in: root, listing: listing)
+            }
+            read.withLock { $0[index] = entry }
+        }
+        for entry in read.withLock({ $0 }) {
+            if let entry { result[entry.id] = entry }
         }
         return result
     }

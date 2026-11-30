@@ -114,6 +114,7 @@ final class BrowserModel {
 
     var selectedEntries: [InspirationEntry] {
         if let current = path.last.flatMap({ library.entry(id: $0.id) }) { return [current] }
+        guard !selection.isEmpty else { return [] }
         return results.filter { selection.contains($0.id) }
     }
 
@@ -185,10 +186,12 @@ final class BrowserModel {
         let colors = ColorFamily.allCases
             .filter { SearchFolding.fold($0.title).hasPrefix(needle) }
             .map(SearchToken.color)
-        let matchingTags = library.tags.filter { SearchFolding.fold($0.value).contains(needle) }
-        let prefixTags = matchingTags.filter { SearchFolding.fold($0.value).hasPrefix(needle) }
-        let otherTags = matchingTags.filter { !SearchFolding.fold($0.value).hasPrefix(needle) }
-        let tags = (prefixTags + otherTags).prefix(8).map { SearchToken.tag($0.value) }
+        let matchingTags = library.tags
+            .map { (tag: $0.value, folded: SearchFolding.fold($0.value)) }
+            .filter { $0.folded.contains(needle) }
+        let prefixTags = matchingTags.filter { $0.folded.hasPrefix(needle) }
+        let otherTags = matchingTags.filter { !$0.folded.hasPrefix(needle) }
+        let tags = (prefixTags + otherTags).prefix(8).map { SearchToken.tag($0.tag) }
         return (colors + tags).filter { !tokens.contains($0) }
     }
 
