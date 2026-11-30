@@ -280,3 +280,36 @@ struct LibraryScannerTests {
         #expect(names == ["2026-11-27_10-00-00", "2026-11-27_10-05-00"])
     }
 }
+
+@Suite("Favicons")
+struct FaviconTests {
+    private func entry(json: String, files: [DiskFile]) throws -> InspirationEntry {
+        InspirationEntry(
+            id: "2026-11-27_10-15-15",
+            folderURL: URL(filePath: "/tmp/2026-11-27_10-15-15", directoryHint: .isDirectory),
+            status: .ready,
+            metadata: try JSONDecoder().decode(InspirationMetadata.self, from: Data(json.utf8)),
+            diskFiles: files,
+            signature: "x"
+        )
+    }
+
+    @Test func faviconIsNeverContentOrPreview() throws {
+        let website = try entry(json: """
+        {"kind": "website", "brand": "Stripe Press", "files": [
+          {"name": "screenshot-01.png", "role": "screenshot", "type": "image"},
+          {"name": "favicon.png", "role": "favicon", "type": "image"}]}
+        """, files: [DiskFile(name: "screenshot-01.png", size: 10), DiskFile(name: "favicon.png", size: 10)])
+        #expect(website.favicon?.name == "favicon.png")
+        #expect(website.previewFile?.name == "screenshot-01.png")
+        #expect(!website.contentFiles.contains { $0.name == "favicon.png" })
+        #expect(!website.quickLookFiles.contains { $0.name == "favicon.png" })
+    }
+
+    @Test func recognisesFaviconWithoutMetadataRole() throws {
+        let saving = try entry(json: #"{"kind": "website"}"#, files: [DiskFile(name: "favicon.svg", size: 10)])
+        #expect(saving.favicon?.name == "favicon.svg")
+        #expect(saving.favicon?.mediaType == .image)
+        #expect(saving.previewFile == nil)
+    }
+}

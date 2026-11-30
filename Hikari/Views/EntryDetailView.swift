@@ -93,7 +93,7 @@ struct EntryDetailView: View {
         case .socialPost:
             socialMedia(entry)
         default:
-            fileMedia(entry, files: entry.files)
+            fileMedia(entry, files: entry.contentFiles)
         }
     }
 
@@ -138,7 +138,7 @@ struct EntryDetailView: View {
                 }
             }
         }
-        let others = entry.files.filter { ![.screenshot, .screencast].contains($0.role) }
+        let others = entry.contentFiles.filter { ![.screenshot, .screencast].contains($0.role) }
         if !others.isEmpty {
             fileMedia(entry, files: others)
         }
@@ -181,7 +181,7 @@ struct EntryDetailView: View {
                     }
                 }
             }
-            let unassigned = entry.files.filter { !assigned.contains($0.name) }
+            let unassigned = entry.contentFiles.filter { !assigned.contains($0.name) }
             if !unassigned.isEmpty {
                 fileMedia(entry, files: unassigned)
             }
@@ -189,7 +189,7 @@ struct EntryDetailView: View {
             if let text = entry.metadata?.text ?? posts.first?.text {
                 PostTextView(text: text)
             }
-            fileStack(entry, files: entry.files)
+            fileStack(entry, files: entry.contentFiles)
         }
     }
 

@@ -27,6 +27,8 @@ final class Library {
     private(set) var platformCounts: [Platform: Int] = [:]
     private(set) var brands: [Facet<String>] = []
     private(set) var tags: [Facet<String>] = []
+    /// The newest favicon of each brand, keyed by the lowercased brand name.
+    private(set) var brandFavicons: [String: EntryFile] = [:]
     private(set) var savingCount = 0
     /// Set by other windows (the import window) to ask a browser window to open an entry.
     private(set) var requestedEntryID: String?
@@ -64,6 +66,8 @@ final class Library {
     var totalCount: Int { entries.count(where: \.isReady) }
 
     func entry(id: InspirationEntry.ID) -> InspirationEntry? { entriesByID[id] }
+
+    func favicon(forBrand brand: String) -> EntryFile? { brandFavicons[brand.lowercased()] }
 
     func requestShow(entryID: String) {
         requestedEntryID = entryID
@@ -200,6 +204,7 @@ final class Library {
         var brandCounts: [String: (name: String, count: Int)] = [:]
         var tagCounts: [String: (name: String, count: Int)] = [:]
         var saving = 0
+        var favicons: [String: EntryFile] = [:]
 
         for entry in entries {
             guard entry.isReady else {
@@ -210,6 +215,10 @@ final class Library {
             if let platform = entry.platform { platforms[platform, default: 0] += 1 }
             if let brand = entry.brand {
                 brandCounts[brand.lowercased(), default: (brand, 0)].count += 1
+                // Entries are sorted newest first, so the first favicon wins.
+                if favicons[brand.lowercased()] == nil, let favicon = entry.favicon {
+                    favicons[brand.lowercased()] = favicon
+                }
             }
             for tag in entry.tags {
                 tagCounts[tag.lowercased(), default: (tag, 0)].count += 1
@@ -219,6 +228,7 @@ final class Library {
         kindCounts = kinds
         platformCounts = platforms
         savingCount = saving
+        brandFavicons = favicons
         brands = Self.sortedFacets(brandCounts)
         tags = Self.sortedFacets(tagCounts)
     }

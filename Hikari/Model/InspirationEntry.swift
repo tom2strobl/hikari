@@ -60,7 +60,7 @@ nonisolated enum Platform: String, CaseIterable, Identifiable, Hashable, Sendabl
 }
 
 nonisolated enum FileRole: String, Hashable, Sendable {
-    case media, screenshot, screencast, linkCard = "link-card", original, other
+    case media, screenshot, screencast, linkCard = "link-card", original, favicon, other
 
     var title: String {
         switch self {
@@ -69,6 +69,7 @@ nonisolated enum FileRole: String, Hashable, Sendable {
         case .screencast: "Screencast"
         case .linkCard: "Link-Vorschau"
         case .original: "Original"
+        case .favicon: "Favicon"
         case .other: "Datei"
         }
     }
@@ -235,7 +236,7 @@ nonisolated struct InspirationEntry: Identifiable, Sendable {
     /// The file the grid uses for its preview: the first image or video frame of the post,
     /// the first screenshot of a website, then link previews and screencasts.
     var previewFile: EntryFile? {
-        let visual = files.filter { $0.mediaType != .other || $0.role == .original }
+        let visual = contentFiles.filter { $0.mediaType != .other || $0.role == .original }
         let order: [(EntryFile) -> Bool] = [
             { ($0.role == .media || $0.role == .original) && $0.mediaType != .other },
             { $0.role == .screenshot },
@@ -250,7 +251,7 @@ nonisolated struct InspirationEntry: Identifiable, Sendable {
         for predicate in order {
             if let match = visual.first(where: predicate) { return match }
         }
-        return files.first
+        return contentFiles.first
     }
 
     /// Files in the order Quick Look should page through them.
@@ -265,6 +266,12 @@ nonisolated struct InspirationEntry: Identifiable, Sendable {
     }
 
     func file(named name: String) -> EntryFile? { files.first { $0.name == name } }
+
+    /// Everything except the site icon, which belongs to the brand rather than to the content.
+    var contentFiles: [EntryFile] { files.filter { $0.role != .favicon } }
+
+    /// The website's icon, saved by the skill as `favicon.png` or `favicon.svg`.
+    var favicon: EntryFile? { files.first { $0.role == .favicon && $0.isAvailable } }
 
     // MARK: Building
 
@@ -314,6 +321,7 @@ nonisolated struct InspirationEntry: Identifiable, Sendable {
 
     private static func inferredRole(for name: String, kind: String?) -> FileRole {
         let lowered = name.lowercased()
+        if lowered == "favicon.png" || lowered == "favicon.svg" { return .favicon }
         if lowered.hasPrefix("screenshot") { return .screenshot }
         if lowered.hasPrefix("screencast") { return .screencast }
         if kind == EntryKind.file.rawValue { return .original }

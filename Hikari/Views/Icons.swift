@@ -93,3 +93,41 @@ extension LibraryScope {
         return "\(letter.lowercased()).circle"
     }
 }
+
+/// A brand's favicon on a small light tile, like Safari's bookmark icons; without one,
+/// the letter in a circle from SF Symbols.
+struct BrandIcon: View {
+    let brand: String
+    let favicon: EntryFile?
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 16
+
+    @State private var image: NSImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .padding(1.5)
+                    .frame(width: size, height: size)
+                    .background(.white, in: .rect(cornerRadius: size * 0.25, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
+                            .strokeBorder(.black.opacity(0.12), lineWidth: 0.5)
+                    }
+            } else {
+                Image(systemName: LibraryScope.brandSymbol(for: brand))
+            }
+        }
+        .task(id: favicon?.cacheKey) {
+            guard let favicon else {
+                image = nil
+                return
+            }
+            image = NSImage(contentsOf: favicon.url)
+        }
+        .accessibilityHidden(true)
+    }
+}
