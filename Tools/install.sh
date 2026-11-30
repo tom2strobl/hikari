@@ -26,11 +26,13 @@ if pgrep -x Hikari >/dev/null; then
 fi
 
 target="$destination/Hikari.app"
+icon_digest() { [[ -f "$1/Contents/Resources/Assets.car" ]] && shasum "$1/Contents/Resources/Assets.car" | cut -d' ' -f1 || true; }
+old_icon=$(icon_digest "$target")
 if [[ -e "$target" ]]; then
   /usr/bin/trash "$target"
 fi
 ditto "$app" "$target"
-# ditto keeps the build's dates; a fresh date makes Finder and the Dock drop a cached icon.
+# ditto keeps the build's dates; a fresh date makes Finder drop a cached icon.
 touch "$target"
 codesign --verify --strict "$target"
 
@@ -41,6 +43,12 @@ for built in build/**/Hikari.app(N/); do
   "$lsregister" -u "$built" 2>/dev/null || true
 done
 "$lsregister" -f "$target"
+
+# The Dock, which also draws the ⌘-Tab switcher, keeps its own icon cache; restart it only
+# when the compiled assets (icon included) changed.
+if [[ -n "$old_icon" && "$old_icon" != "$(icon_digest "$target")" ]]; then
+  killall Dock
+fi
 
 version=$(defaults read "$target/Contents/Info.plist" CFBundleShortVersionString)
 echo "Installiert: $target ($version)"

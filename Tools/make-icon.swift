@@ -18,8 +18,8 @@ struct Style {
     var handle: String
     var rib: (color: String, opacity: Double)
     var glow: (inner: String, outer: String, opacity: Double)
-    var dashColor: String
-    var dashOpacity: Double
+    var stripeColor: String
+    var stripeOpacity: Double
     var translucency: Double
 }
 
@@ -38,8 +38,8 @@ let style = Style(
     handle: "#FFD9BC",
     rib: ("#F08A5A", 0.3),
     glow: ("#FFF2D6", "#FFB38A", 0.8),
-    dashColor: "#FFE1CF",
-    dashOpacity: 0.32,
+    stripeColor: "#FFE1CF",
+    stripeOpacity: 0.32,
     translucency: 0.25
 )
 
@@ -97,26 +97,25 @@ func write(_ name: String, _ content: String) {
     try! document.write(to: assets.appending(path: name), atomically: true, encoding: .utf8)
 }
 
-// MARK: Diagonal dashes that fade in toward the bottom
+// MARK: Diagonal lines that fade in toward the bottom
 
-var dashes = ""
-let spacing = 64.0
-var row = 0
-var y = 40.0
-while y < canvas + 40 {
-    let opacity = style.dashOpacity * min(1, max(0, (y - 380) / 520))
-    if opacity > 0.01 {
-        var x = row.isMultiple(of: 2) ? 0.0 : spacing / 2
-        while x < canvas + 40 {
-            dashes += "<line x1=\"\(f(x))\" y1=\"\(f(y + 12))\" x2=\"\(f(x + 24))\" y2=\"\(f(y - 12))\" "
-            dashes += "stroke=\"\(style.dashColor)\" stroke-opacity=\"\(f(opacity))\" stroke-width=\"11\" stroke-linecap=\"round\"/>\n"
-            x += spacing
-        }
-    }
-    y += spacing / 2
-    row += 1
+var stripes = """
+<defs>
+  <linearGradient id="fade" x1="0" y1="380" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="\(style.stripeColor)" stop-opacity="0"/>
+    <stop offset="1" stop-color="\(style.stripeColor)" stop-opacity="\(f(style.stripeOpacity))"/>
+  </linearGradient>
+</defs>
+
+"""
+let gap = 46.0
+var offset = -canvas
+while offset < canvas {
+    stripes += "<line x1=\"\(f(offset))\" y1=\"\(f(canvas))\" x2=\"\(f(offset + canvas))\" y2=\"0\" "
+    stripes += "stroke=\"url(#fade)\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n"
+    offset += gap
 }
-write("dashes.svg", dashes)
+write("stripes.svg", stripes)
 
 // MARK: Light around the lantern
 
@@ -207,7 +206,7 @@ let document = """
       "name" : "Light",
       "layers" : [
         { "image-name" : "glow.svg", "name" : "Glow", "glass" : false },
-        { "image-name" : "dashes.svg", "name" : "Dashes", "glass" : false }
+        { "image-name" : "stripes.svg", "name" : "Stripes", "glass" : false }
       ],
       "translucency" : { "enabled" : false, "value" : 0.5 },
       "specular" : false

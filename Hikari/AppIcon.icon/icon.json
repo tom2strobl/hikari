@@ -25,7 +25,7 @@
       "name" : "Light",
       "layers" : [
         { "image-name" : "glow.svg", "name" : "Glow", "glass" : false },
-        { "image-name" : "dashes.svg", "name" : "Dashes", "glass" : false }
+        { "image-name" : "stripes.svg", "name" : "Stripes", "glass" : false }
       ],
       "translucency" : { "enabled" : false, "value" : 0.5 },
       "specular" : false

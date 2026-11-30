@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="fade" x1="0" y1="380" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFE1CF" stop-opacity="0"/>
+    <stop offset="1" stop-color="#FFE1CF" stop-opacity="0.3"/>
+  </linearGradient>
+</defs>
+<line x1="-1024.0" y1="1024.0" x2="0.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-978.0" y1="1024.0" x2="46.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-932.0" y1="1024.0" x2="92.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-886.0" y1="1024.0" x2="138.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-840.0" y1="1024.0" x2="184.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-794.0" y1="1024.0" x2="230.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-748.0" y1="1024.0" x2="276.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-702.0" y1="1024.0" x2="322.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-656.0" y1="1024.0" x2="368.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-610.0" y1="1024.0" x2="414.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-564.0" y1="1024.0" x2="460.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-518.0" y1="1024.0" x2="506.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-472.0" y1="1024.0" x2="552.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-426.0" y1="1024.0" x2="598.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-380.0" y1="1024.0" x2="644.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-334.0" y1="1024.0" x2="690.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-288.0" y1="1024.0" x2="736.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-242.0" y1="1024.0" x2="782.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-196.0" y1="1024.0" x2="828.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-150.0" y1="1024.0" x2="874.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-104.0" y1="1024.0" x2="920.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-58.0" y1="1024.0" x2="966.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="-12.0" y1="1024.0" x2="1012.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="34.0" y1="1024.0" x2="1058.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="80.0" y1="1024.0" x2="1104.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="126.0" y1="1024.0" x2="1150.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="172.0" y1="1024.0" x2="1196.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="218.0" y1="1024.0" x2="1242.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="264.0" y1="1024.0" x2="1288.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="310.0" y1="1024.0" x2="1334.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="356.0" y1="1024.0" x2="1380.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="402.0" y1="1024.0" x2="1426.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="448.0" y1="1024.0" x2="1472.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="494.0" y1="1024.0" x2="1518.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="540.0" y1="1024.0" x2="1564.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="586.0" y1="1024.0" x2="1610.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="632.0" y1="1024.0" x2="1656.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="678.0" y1="1024.0" x2="1702.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="724.0" y1="1024.0" x2="1748.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="770.0" y1="1024.0" x2="1794.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="816.0" y1="1024.0" x2="1840.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="862.0" y1="1024.0" x2="1886.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="908.0" y1="1024.0" x2="1932.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="954.0" y1="1024.0" x2="1978.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+<line x1="1000.0" y1="1024.0" x2="2024.0" y2="0" stroke="url(#fade)" stroke-width="8" stroke-linecap="round"/>
+
+</svg>
