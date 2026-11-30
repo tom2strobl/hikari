@@ -14,7 +14,7 @@ enum InspectorTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .info: "Informationen"
+        case .info: "Info"
         case .importer: "Import"
         }
     }
