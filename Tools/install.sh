@@ -30,6 +30,8 @@ if [[ -e "$target" ]]; then
   /usr/bin/trash "$target"
 fi
 ditto "$app" "$target"
+# ditto keeps the build's dates; a fresh date makes Finder and the Dock drop a cached icon.
+touch "$target"
 codesign --verify --strict "$target"
 
 # Builds under build/ register themselves too; keep links and `open -a Hikari` on the

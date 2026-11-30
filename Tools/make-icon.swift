@@ -1,8 +1,8 @@
-// Renders the Hikari app icon, a glowing Japanese paper lantern, as an Icon Composer document.
-// macOS adds the glass, specular highlights and the dark and tinted variants itself.
+// Renders the Hikari app icon, a glowing Japanese paper lantern made of frosted glass,
+// as an Icon Composer document. macOS adds the glass, specular highlights and the dark and
+// tinted variants itself.
 // Usage: swift Tools/make-icon.swift Hikari/AppIcon.icon
 import AppKit
-import CoreText
 
 let output = URL(filePath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.icon")
 let assets = output.appending(path: "Assets")
@@ -11,20 +11,23 @@ try! FileManager.default.createDirectory(at: assets, withIntermediateDirectories
 
 let canvas: CGFloat = 1024
 let centerX: CGFloat = 512
+let lightCenterY: CGFloat = 525
 
 // MARK: Lantern geometry (SVG coordinates, y grows downward)
 
 let bodyTop: CGFloat = 262
-let bodyBottom: CGFloat = 778
-let neckHalfWidth: CGFloat = 160
-let bulge: CGFloat = 150
+let bodyBottom: CGFloat = 790
+let neckHalfWidth: CGFloat = 178
+let bulge: CGFloat = 172
+let capHalfWidth: CGFloat = 214
+let capHeight: CGFloat = 62
 
 func controlPoints() -> (CGPoint, CGPoint, CGPoint, CGPoint) {
     let height = bodyBottom - bodyTop
     return (
         CGPoint(x: centerX - neckHalfWidth, y: bodyTop),
-        CGPoint(x: centerX - neckHalfWidth - bulge, y: bodyTop + height * 0.12),
-        CGPoint(x: centerX - neckHalfWidth - bulge, y: bodyBottom - height * 0.12),
+        CGPoint(x: centerX - neckHalfWidth - bulge, y: bodyTop + height * 0.1),
+        CGPoint(x: centerX - neckHalfWidth - bulge, y: bodyBottom - height * 0.1),
         CGPoint(x: centerX - neckHalfWidth, y: bodyBottom)
     )
 }
@@ -60,101 +63,73 @@ func write(_ name: String, _ content: String) {
     try! document.write(to: assets.appending(path: name), atomically: true, encoding: .utf8)
 }
 
-// MARK: Glow behind the lantern
+// MARK: Rings of light spreading from the lantern
+
+var rings = ""
+for (index, radius) in [330.0, 420, 515, 615, 720].enumerated() {
+    let opacity = 0.42 - Double(index) * 0.06
+    rings += "<circle cx=\"\(f(centerX))\" cy=\"\(f(lightCenterY))\" r=\"\(f(radius))\" fill=\"none\" "
+    rings += "stroke=\"#FFF4C8\" stroke-opacity=\"\(f(opacity))\" stroke-width=\"5\"/>\n"
+}
+write("rings.svg", rings)
+
+// MARK: Warm light around the lantern
 
 write("glow.svg", """
 <defs>
-  <radialGradient id="g" cx="512" cy="520" r="520" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#FFC46A" stop-opacity="0.95"/>
-    <stop offset="0.38" stop-color="#FF9442" stop-opacity="0.55"/>
-    <stop offset="0.7" stop-color="#E8603A" stop-opacity="0.18"/>
-    <stop offset="1" stop-color="#E8603A" stop-opacity="0"/>
+  <radialGradient id="glow" cx="\(f(centerX))" cy="\(f(lightCenterY))" r="470" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFF8DC" stop-opacity="1"/>
+    <stop offset="0.55" stop-color="#FFE28E" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#FFD070" stop-opacity="0"/>
   </radialGradient>
 </defs>
-<circle cx="512" cy="520" r="520" fill="url(#g)"/>
+<circle cx="\(f(centerX))" cy="\(f(lightCenterY))" r="470" fill="url(#glow)"/>
 """)
 
 // MARK: Paper body, lit from inside
 
 write("body.svg", """
 <defs>
-  <radialGradient id="light" cx="512" cy="500" r="330" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#FFE6A3"/>
-    <stop offset="0.32" stop-color="#FFB050"/>
-    <stop offset="0.68" stop-color="#F0582A"/>
-    <stop offset="1" stop-color="#B42019"/>
+  <radialGradient id="paper" cx="\(f(centerX))" cy="\(f(lightCenterY - 20))" r="360" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.45" stop-color="#FFF2CF"/>
+    <stop offset="1" stop-color="#FFC978"/>
   </radialGradient>
 </defs>
-<path d="\(bodyPath())" fill="url(#light)"/>
+<path d="\(bodyPath())" fill="url(#paper)"/>
 """)
 
 // MARK: Bamboo ribs
 
 var ribs = ""
-let ribCount = 11
+let ribCount = 8
 for index in 1..<ribCount {
     let t = CGFloat(index) / CGFloat(ribCount)
     let left = leftOutline(t)
     let right = CGPoint(x: 2 * centerX - left.x, y: left.y)
     // Seen at eye level: rings above the middle curve up, rings below curve down.
     let offset = (t - 0.5) * 2
-    let sag = 34 * offset
-    let opacity = 0.2 + 0.18 * abs(offset)
-    ribs += "<path d=\"M \(f(left.x + 4)) \(f(left.y)) Q \(f(centerX)) \(f(left.y + sag * 2)) \(f(right.x - 4)) \(f(right.y))\" "
-    ribs += "fill=\"none\" stroke=\"#7A1410\" stroke-opacity=\"\(f(opacity))\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n"
+    let sag = 30 * offset
+    ribs += "<path d=\"M \(f(left.x + 18)) \(f(left.y)) Q \(f(centerX)) \(f(left.y + sag * 2)) \(f(right.x - 18)) \(f(right.y))\" "
+    ribs += "fill=\"none\" stroke=\"#F4AE57\" stroke-opacity=\"0.28\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n"
 }
 write("ribs.svg", ribs)
 
-// MARK: The character 光 (hikari, light), brushed onto the paper
+// MARK: Caps and handle
 
-func glyphPath(_ character: String, fontName: String, size: CGFloat) -> (String, CGRect) {
-    let font = CTFontCreateWithName(fontName as CFString, size, nil)
-    var characters = Array(character.utf16)
-    var glyphs = [CGGlyph](repeating: 0, count: characters.count)
-    CTFontGetGlyphsForCharacters(font, &characters, &glyphs, characters.count)
-    let path = CTFontCreatePathForGlyph(font, glyphs[0], nil)!
-    var commands = ""
-    path.applyWithBlock { element in
-        let p = element.pointee.points
-        switch element.pointee.type {
-        case .moveToPoint: commands += "M \(f(p[0].x)) \(f(p[0].y)) "
-        case .addLineToPoint: commands += "L \(f(p[0].x)) \(f(p[0].y)) "
-        case .addQuadCurveToPoint: commands += "Q \(f(p[0].x)) \(f(p[0].y)) \(f(p[1].x)) \(f(p[1].y)) "
-        case .addCurveToPoint: commands += "C \(f(p[0].x)) \(f(p[0].y)) \(f(p[1].x)) \(f(p[1].y)) \(f(p[2].x)) \(f(p[2].y)) "
-        case .closeSubpath: commands += "Z "
-        @unknown default: break
-        }
-    }
-    return (commands, path.boundingBoxOfPath)
-}
-
-// Glyph space has y growing upward, so the path is flipped around the glyph's centre.
-let (kanji, kanjiBounds) = glyphPath("光", fontName: "HiraMinProN-W6", size: 290)
-let kanjiCenterY: CGFloat = 522
-write("kanji.svg", """
-<path transform="translate(\(f(centerX - kanjiBounds.midX)) \(f(kanjiCenterY + kanjiBounds.midY))) scale(1 -1)" \
-d="\(kanji)" fill="#3A0B07" fill-opacity="0.86"/>
-""")
-
-// MARK: Lacquered caps and handle
-
-let capHalfWidth = neckHalfWidth + 26
-func cap(top: CGFloat, height: CGFloat) -> String {
-    """
-    <rect x="\(f(centerX - capHalfWidth))" y="\(f(top))" width="\(f(capHalfWidth * 2))" height="\(f(height))" rx="16" fill="url(#lacquer)"/>
-    <rect x="\(f(centerX - capHalfWidth + 14))" y="\(f(top + 9))" width="\(f(capHalfWidth * 2 - 28))" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.18"/>
-    """
+func cap(top: CGFloat) -> String {
+    "<rect x=\"\(f(centerX - capHalfWidth))\" y=\"\(f(top))\" width=\"\(f(capHalfWidth * 2))\" height=\"\(f(capHeight))\" rx=\"\(f(capHeight / 2))\" fill=\"url(#amber)\"/>"
 }
 write("caps.svg", """
 <defs>
-  <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#3A3A44"/>
-    <stop offset="1" stop-color="#121218"/>
+  <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFF1D2"/>
+    <stop offset="1" stop-color="#FFC877"/>
   </linearGradient>
 </defs>
-<path d="M 448 214 C 448 132 576 132 576 214" fill="none" stroke="#1C1C24" stroke-width="20" stroke-linecap="round"/>
-\(cap(top: 206, height: 66))
-\(cap(top: 768, height: 66))
+<path d="M 446 \(f(bodyTop - capHeight + 12)) C 446 112 578 112 578 \(f(bodyTop - capHeight + 12))" fill="none" stroke="#FFE3AE" stroke-width="28" stroke-linecap="round"/>
+\(cap(top: bodyTop - capHeight + 16))
+\(cap(top: bodyBottom - 16))
 """)
 
 // MARK: Icon Composer document (groups and layers are listed front to back)
@@ -163,8 +138,8 @@ let document = """
 {
   "fill" : {
     "linear-gradient" : [
-      "extended-srgb:0.06000,0.07000,0.19000,1.00000",
-      "extended-srgb:0.29000,0.12000,0.30000,1.00000"
+      "extended-srgb:1.00000,0.74000,0.24000,1.00000",
+      "extended-srgb:1.00000,0.40000,0.20000,1.00000"
     ],
     "orientation" : {
       "start" : { "x" : 0.5, "y" : 0 },
@@ -175,19 +150,19 @@ let document = """
     {
       "name" : "Lantern",
       "layers" : [
-        { "image-name" : "kanji.svg", "name" : "Kanji", "glass" : false },
-        { "image-name" : "caps.svg", "name" : "Caps" },
         { "image-name" : "ribs.svg", "name" : "Ribs", "glass" : false },
-        { "image-name" : "body.svg", "name" : "Body" }
+        { "image-name" : "caps.svg", "name" : "Caps", "glass" : true },
+        { "image-name" : "body.svg", "name" : "Body", "glass" : true }
       ],
       "shadow" : { "kind" : "layer-color", "opacity" : 0.5 },
-      "translucency" : { "enabled" : false, "value" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.25 },
       "specular" : true
     },
     {
-      "name" : "Glow",
+      "name" : "Light",
       "layers" : [
-        { "image-name" : "glow.svg", "name" : "Glow", "glass" : false }
+        { "image-name" : "glow.svg", "name" : "Glow", "glass" : false },
+        { "image-name" : "rings.svg", "name" : "Rings", "glass" : false }
       ],
       "translucency" : { "enabled" : false, "value" : 0.5 },
       "specular" : false
