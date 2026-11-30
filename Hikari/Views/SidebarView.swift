@@ -66,18 +66,6 @@ struct SidebarView: View {
                         Button("Löschen …", role: .destructive) { browser.collectionPendingDeletion = collection }
                     }
             }
-            if library.collections.collections.isEmpty {
-                Button {
-                    browser.collectionPrompt = .create(items: [])
-                } label: {
-                    Label("Neue Collection", systemImage: "plus")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .dropDestination(for: EntryDragItem.self) { items, _ in
-                    browser.collectionPrompt = .create(items: items.map(\.id))
-                }
-            }
             if let error = library.collections.loadError {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .font(.caption)
@@ -85,18 +73,13 @@ struct SidebarView: View {
                     .lineLimit(3)
             }
         } header: {
-            HStack {
-                Text("Collections")
-                Spacer()
-                Button {
-                    browser.collectionPrompt = .create(items: [])
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .buttonStyle(.borderless)
-                .help("Neue Collection (⇧⌘N)")
-                .accessibilityLabel("Neue Collection")
+            Text("Collections")
+        }
+        .sectionActions {
+            Button("Neue Collection", systemImage: "plus") {
+                browser.collectionPrompt = .create(items: [])
             }
+            .help("Neue Collection (⇧⌘N)")
         }
     }
 
