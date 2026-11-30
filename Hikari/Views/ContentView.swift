@@ -29,13 +29,6 @@ struct ContentView: View {
             InspectorView(browser: browser)
                 .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
         }
-        // Several dragged cards shrink toward their bottom-left corner and drift away from the
-        // pointer as soon as they leave the grid (macOS 27.2). A drop target that forbids the
-        // drop and keeps the formation makes AppKit lay them out under the pointer again.
-        // Collection rows still accept the drop.
-        .dropDestination(for: EntryDragItem.self) { _, _ in }
-        .dropConfiguration { _ in DropConfiguration(operation: .forbidden) }
-        .dropPreviewsFormation(.none)
         .searchable(
             text: $browser.searchText,
             tokens: $browser.tokens,

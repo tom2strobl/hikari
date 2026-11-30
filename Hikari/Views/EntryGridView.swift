@@ -43,6 +43,9 @@ struct EntryGridView: View {
                 ids.compactMap { browser.library.entry(id: $0).map(EntryDragItem.init) }
             }
             .dragContainerSelection(entries.map(\.id).filter { browser.selection.contains($0) })
+            // Gather several dragged cards into a stack under the pointer instead of keeping
+            // their grid offsets, which made them drift while scaling down.
+            .dragPreviewsFormation(.stack)
             .padding(padding)
         }
         .scrollPosition($position)

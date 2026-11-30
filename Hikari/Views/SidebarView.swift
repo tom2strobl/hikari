@@ -61,7 +61,7 @@ struct SidebarView: View {
                     .dropDestination(for: EntryDragItem.self) { items, _ in
                         library.collections.add(items.map(\.id), to: collection.id)
                     }
-                    .dropConfiguration { _ in DropConfiguration(operation: .copy) }
+                    .dropPreviewsFormation(.stack)
                     .contextMenu {
                         Button("Umbenennen …") { browser.collectionPrompt = .rename(collection.id) }
                         Button("Löschen …", role: .destructive) { browser.collectionPendingDeletion = collection }
