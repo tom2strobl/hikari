@@ -40,15 +40,23 @@ Native macOS-App (SwiftUI, macOS 27) zum Durchsuchen und Anschauen der Inspirati
 | ⌥⌘N | Neues Fenster |
 | ⌘R | Neu laden |
 
-## Bauen und starten
+## Installieren
 
 Voraussetzung: Xcode 27 und macOS 27.
+
+```bash
+Tools/install.sh
+```
+
+Das Skript baut die Release-Version, beendet eine laufende Hikari, legt eine ältere Kopie in `/Applications` in den Papierkorb und installiert die neue dort. Danach startet es sie (`--background` startet sie, ohne sie nach vorne zu holen). Einstellungen, Collections und Thumbnail-Cache bleiben erhalten. Nach Änderungen am Code einfach erneut ausführen. Ein anderer Zielordner geht mit `HIKARI_INSTALL_DIR=~/Applications Tools/install.sh`.
+
+## Entwickeln
 
 ```bash
 Tools/run.sh
 ```
 
-Das Skript baut die Debug-Version mit `xcodebuild` nach `build/DerivedData` und startet sie neu. Tests:
+Das Skript baut die Debug-Version mit `xcodebuild` nach `build/DerivedData` und startet sie neu. Die Debug-Version meldet sich dabei bei macOS an; `Tools/install.sh` nimmt diese Anmeldung wieder zurück, damit Links und `open -a Hikari` bei der installierten App landen. Tests:
 
 ```bash
 xcodebuild -project Hikari.xcodeproj -scheme Hikari -derivedDataPath build/DerivedData test

@@ -16,6 +16,7 @@ Was beim Bau von Hikari aufgefallen ist: Verhalten von SwiftUI und AppKit unter 
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Modelltypen sind `nonisolated`, Hintergrundarbeit läuft über `@concurrent nonisolated`. Statische Konstanten, die von Hintergrund-Code gelesen werden, brauchen `nonisolated static let` (z. B. `CollectionStore.fileName`), sonst meckert der Compiler über MainActor-Isolation.
 - Eigener Info.plist-Teil in `Hikari-Info.plist` (`INFOPLIST_FILE`), wird mit dem generierten zusammengeführt. Dort steht der exportierte Typ `dev.hikari.entry-reference` für Drag and Drop.
 - Keine Sandbox, damit der Dropbox-Ordner direkt lesbar ist. Signatur ad hoc (`CODE_SIGN_IDENTITY "-"`).
+- Installiert wird mit `Tools/install.sh` nach `/Applications` (Release, ad hoc signiert). Ein selbst gebautes Programm trägt kein Quarantäne-Attribut, Gatekeeper lässt es ohne Rückfrage starten. Jeder Build unter `build/` registriert sich bei LaunchServices; das Skript meldet sie per `lsregister -u` ab, sonst öffnet `open -a Hikari` womöglich eine Debug-Version. Die App mit AppleScript (`quit`) beenden statt mit `pkill`, damit noch nicht gespeicherte Collection-Notizen geschrieben werden.
 - Tests mit Swift Testing: `xcodebuild -project Hikari.xcodeproj -scheme Hikari -derivedDataPath build/DerivedData test`.
 
 ## SwiftUI unter macOS 27
