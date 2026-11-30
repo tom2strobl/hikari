@@ -37,7 +37,7 @@ struct EntryTableView: View {
             TableColumn("Autor", value: \.authorTitle)
                 .width(min: 80, ideal: 150)
 
-            TableColumn("Marke", value: \.brandTitle)
+            TableColumn("Brand", value: \.brandTitle)
                 .width(min: 60, ideal: 110)
 
             TableColumn("Farben", value: \.colorSortKey) { entry in

@@ -79,7 +79,7 @@ enum Clipboard {
         if let author = entry.author {
             add("Autor", [author.displayName, author.url?.absoluteString].compactMap(\.self).joined(separator: ", "))
         }
-        add("Marke", entry.brand)
+        add("Brand", entry.brand)
         let dateStyle = Date.ISO8601FormatStyle(timeZone: .current)
         add("Erstellt", entry.createdAt?.formatted(dateStyle))
         if entry.savedAt != .distantPast { add("Gespeichert", entry.savedAt.formatted(dateStyle)) }

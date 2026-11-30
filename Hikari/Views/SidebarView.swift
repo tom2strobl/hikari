@@ -29,7 +29,7 @@ struct SidebarView: View {
             }
 
             if !library.brands.isEmpty {
-                Section("Marken", isExpanded: $brandsExpanded) {
+                Section("Brands", isExpanded: $brandsExpanded) {
                     ForEach(library.brands, id: \.value) { brand in
                         row(.brand(brand.value), title: brand.value, systemImage: LibraryScope.brandSymbol(for: brand.value), count: brand.count)
                     }

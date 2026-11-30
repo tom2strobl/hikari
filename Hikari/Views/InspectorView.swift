@@ -70,7 +70,7 @@ private struct EntryInfoView: View {
                         }
                     }
                 }
-                if let brand = entry.brand { LabeledContent("Marke", value: brand) }
+                if let brand = entry.brand { LabeledContent("Brand", value: brand) }
                 if let language = entry.metadata?.language {
                     LabeledContent("Sprache", value: Locale.current.localizedString(forLanguageCode: language) ?? language)
                 }

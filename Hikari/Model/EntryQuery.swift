@@ -109,7 +109,7 @@ nonisolated enum SortField: String, CaseIterable, Identifiable, Sendable {
         case .kind: "Art"
         case .platform: "Plattform"
         case .author: "Autor"
-        case .brand: "Marke"
+        case .brand: "Brand"
         case .color: "Farbe"
         }
     }
