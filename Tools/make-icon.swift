@@ -9,6 +9,40 @@ let assets = output.appending(path: "Assets")
 try? FileManager.default.removeItem(at: output)
 try! FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
 
+// MARK: Style
+
+struct Style {
+    var background: (top: String, bottom: String)
+    var paper: (center: String, middle: String, edge: String)
+    var caps: (top: String, bottom: String)
+    var handle: String
+    var rib: (color: String, opacity: Double)
+    var glow: (inner: String, outer: String, opacity: Double)
+    var dashColor: String
+    var dashOpacity: Double
+    var translucency: Double
+}
+
+/// sRGB hex to the Icon Composer colour notation.
+func composerColor(_ hex: String) -> String {
+    let value = Int(hex.dropFirst(), radix: 16)!
+    let r = Double((value >> 16) & 0xFF) / 255, g = Double((value >> 8) & 0xFF) / 255, b = Double(value & 0xFF) / 255
+    return String(format: "extended-srgb:%.5f,%.5f,%.5f,1.00000", r, g, b)
+}
+
+// The red of a chōchin as a coral to crimson field behind a pale glass lantern.
+let style = Style(
+    background: ("#FF6B4A", "#D3172E"),
+    paper: (center: "#FFFFFF", middle: "#FFF2CF", edge: "#FFC978"),
+    caps: (top: "#FFE6CC", bottom: "#FFB98A"),
+    handle: "#FFD9BC",
+    rib: ("#F08A5A", 0.3),
+    glow: ("#FFF2D6", "#FFB38A", 0.8),
+    dashColor: "#FFE1CF",
+    dashOpacity: 0.32,
+    translucency: 0.25
+)
+
 let canvas: CGFloat = 1024
 let centerX: CGFloat = 512
 let lightCenterY: CGFloat = 525
@@ -63,24 +97,35 @@ func write(_ name: String, _ content: String) {
     try! document.write(to: assets.appending(path: name), atomically: true, encoding: .utf8)
 }
 
-// MARK: Rings of light spreading from the lantern
+// MARK: Diagonal dashes that fade in toward the bottom
 
-var rings = ""
-for (index, radius) in [330.0, 420, 515, 615, 720].enumerated() {
-    let opacity = 0.42 - Double(index) * 0.06
-    rings += "<circle cx=\"\(f(centerX))\" cy=\"\(f(lightCenterY))\" r=\"\(f(radius))\" fill=\"none\" "
-    rings += "stroke=\"#FFF4C8\" stroke-opacity=\"\(f(opacity))\" stroke-width=\"5\"/>\n"
+var dashes = ""
+let spacing = 64.0
+var row = 0
+var y = 40.0
+while y < canvas + 40 {
+    let opacity = style.dashOpacity * min(1, max(0, (y - 380) / 520))
+    if opacity > 0.01 {
+        var x = row.isMultiple(of: 2) ? 0.0 : spacing / 2
+        while x < canvas + 40 {
+            dashes += "<line x1=\"\(f(x))\" y1=\"\(f(y + 12))\" x2=\"\(f(x + 24))\" y2=\"\(f(y - 12))\" "
+            dashes += "stroke=\"\(style.dashColor)\" stroke-opacity=\"\(f(opacity))\" stroke-width=\"11\" stroke-linecap=\"round\"/>\n"
+            x += spacing
+        }
+    }
+    y += spacing / 2
+    row += 1
 }
-write("rings.svg", rings)
+write("dashes.svg", dashes)
 
-// MARK: Warm light around the lantern
+// MARK: Light around the lantern
 
 write("glow.svg", """
 <defs>
   <radialGradient id="glow" cx="\(f(centerX))" cy="\(f(lightCenterY))" r="470" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#FFF8DC" stop-opacity="1"/>
-    <stop offset="0.55" stop-color="#FFE28E" stop-opacity="0.6"/>
-    <stop offset="1" stop-color="#FFD070" stop-opacity="0"/>
+    <stop offset="0" stop-color="\(style.glow.inner)" stop-opacity="\(f(style.glow.opacity))"/>
+    <stop offset="0.55" stop-color="\(style.glow.outer)" stop-opacity="\(f(style.glow.opacity * 0.6))"/>
+    <stop offset="1" stop-color="\(style.glow.outer)" stop-opacity="0"/>
   </radialGradient>
 </defs>
 <circle cx="\(f(centerX))" cy="\(f(lightCenterY))" r="470" fill="url(#glow)"/>
@@ -91,9 +136,9 @@ write("glow.svg", """
 write("body.svg", """
 <defs>
   <radialGradient id="paper" cx="\(f(centerX))" cy="\(f(lightCenterY - 20))" r="360" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#FFFFFF"/>
-    <stop offset="0.45" stop-color="#FFF2CF"/>
-    <stop offset="1" stop-color="#FFC978"/>
+    <stop offset="0" stop-color="\(style.paper.center)"/>
+    <stop offset="0.45" stop-color="\(style.paper.middle)"/>
+    <stop offset="1" stop-color="\(style.paper.edge)"/>
   </radialGradient>
 </defs>
 <path d="\(bodyPath())" fill="url(#paper)"/>
@@ -111,23 +156,23 @@ for index in 1..<ribCount {
     let offset = (t - 0.5) * 2
     let sag = 30 * offset
     ribs += "<path d=\"M \(f(left.x + 18)) \(f(left.y)) Q \(f(centerX)) \(f(left.y + sag * 2)) \(f(right.x - 18)) \(f(right.y))\" "
-    ribs += "fill=\"none\" stroke=\"#F4AE57\" stroke-opacity=\"0.28\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n"
+    ribs += "fill=\"none\" stroke=\"\(style.rib.color)\" stroke-opacity=\"\(f(style.rib.opacity))\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n"
 }
 write("ribs.svg", ribs)
 
 // MARK: Caps and handle
 
 func cap(top: CGFloat) -> String {
-    "<rect x=\"\(f(centerX - capHalfWidth))\" y=\"\(f(top))\" width=\"\(f(capHalfWidth * 2))\" height=\"\(f(capHeight))\" rx=\"\(f(capHeight / 2))\" fill=\"url(#amber)\"/>"
+    "<rect x=\"\(f(centerX - capHalfWidth))\" y=\"\(f(top))\" width=\"\(f(capHalfWidth * 2))\" height=\"\(f(capHeight))\" rx=\"\(f(capHeight / 2))\" fill=\"url(#cap)\"/>"
 }
 write("caps.svg", """
 <defs>
-  <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#FFF1D2"/>
-    <stop offset="1" stop-color="#FFC877"/>
+  <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="\(style.caps.top)"/>
+    <stop offset="1" stop-color="\(style.caps.bottom)"/>
   </linearGradient>
 </defs>
-<path d="M 446 \(f(bodyTop - capHeight + 12)) C 446 112 578 112 578 \(f(bodyTop - capHeight + 12))" fill="none" stroke="#FFE3AE" stroke-width="28" stroke-linecap="round"/>
+<path d="M 446 \(f(bodyTop - capHeight + 12)) C 446 112 578 112 578 \(f(bodyTop - capHeight + 12))" fill="none" stroke="\(style.handle)" stroke-width="28" stroke-linecap="round"/>
 \(cap(top: bodyTop - capHeight + 16))
 \(cap(top: bodyBottom - 16))
 """)
@@ -138,8 +183,8 @@ let document = """
 {
   "fill" : {
     "linear-gradient" : [
-      "extended-srgb:1.00000,0.74000,0.24000,1.00000",
-      "extended-srgb:1.00000,0.40000,0.20000,1.00000"
+      "\(composerColor(style.background.top))",
+      "\(composerColor(style.background.bottom))"
     ],
     "orientation" : {
       "start" : { "x" : 0.5, "y" : 0 },
@@ -155,14 +200,14 @@ let document = """
         { "image-name" : "body.svg", "name" : "Body", "glass" : true }
       ],
       "shadow" : { "kind" : "layer-color", "opacity" : 0.5 },
-      "translucency" : { "enabled" : true, "value" : 0.25 },
+      "translucency" : { "enabled" : true, "value" : \(style.translucency) },
       "specular" : true
     },
     {
       "name" : "Light",
       "layers" : [
         { "image-name" : "glow.svg", "name" : "Glow", "glass" : false },
-        { "image-name" : "rings.svg", "name" : "Rings", "glass" : false }
+        { "image-name" : "dashes.svg", "name" : "Dashes", "glass" : false }
       ],
       "translucency" : { "enabled" : false, "value" : 0.5 },
       "specular" : false

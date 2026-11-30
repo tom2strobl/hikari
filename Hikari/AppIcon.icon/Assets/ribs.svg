@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<path d="M 295.6 297.7 Q 512.0 252.7 728.4 297.7" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 255.2 359.4 Q 512.0 329.4 768.8 359.4" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 231.1 438.3 Q 512.0 423.3 792.9 438.3" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 223.0 526.0 Q 512.0 526.0 801.0 526.0" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 231.1 613.7 Q 512.0 628.7 792.9 613.7" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 255.2 692.7 Q 512.0 722.7 768.8 692.7" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
-<path d="M 295.6 754.3 Q 512.0 799.3 728.4 754.3" fill="none" stroke="#F4AE57" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
+<path d="M 295.6 297.7 Q 512.0 252.7 728.4 297.7" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 255.2 359.4 Q 512.0 329.4 768.8 359.4" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 231.1 438.3 Q 512.0 423.3 792.9 438.3" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 223.0 526.0 Q 512.0 526.0 801.0 526.0" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 231.1 613.7 Q 512.0 628.7 792.9 613.7" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 255.2 692.7 Q 512.0 722.7 768.8 692.7" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+<path d="M 295.6 754.3 Q 512.0 799.3 728.4 754.3" fill="none" stroke="#F08A5A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
 
 </svg>
