@@ -52,7 +52,15 @@ final class BrowserModel {
     }
 
     var query: EntryQuery {
-        EntryQuery(scope: scope ?? .all, text: searchText, tokens: tokens)
+        var query = EntryQuery(scope: scope ?? .all, text: searchText, tokens: tokens)
+        if let collection = currentCollection { query.collectionItems = Set(collection.items) }
+        return query
+    }
+
+    /// The collection selected in the sidebar, if any.
+    var currentCollection: InspirationCollection? {
+        guard case .collection(let id) = scope else { return nil }
+        return library.collections.collection(id: id)
     }
 
     var results: [InspirationEntry] {
@@ -61,7 +69,41 @@ final class BrowserModel {
         return sortField.sort(filtered, ascending: sortAscending)
     }
 
-    var title: String { (scope ?? .all).title }
+    var title: String { currentCollection?.name ?? (scope ?? .all).title }
+
+    // MARK: Collections
+
+    enum CollectionPrompt: Identifiable, Equatable {
+        case create(items: [String])
+        case rename(InspirationCollection.ID)
+
+        var id: String {
+            switch self {
+            case .create: "create"
+            case .rename(let id): "rename-\(id)"
+            }
+        }
+    }
+
+    /// Drives the name prompt for creating or renaming a collection.
+    var collectionPrompt: CollectionPrompt?
+    /// Drives the confirmation before a collection is deleted.
+    var collectionPendingDeletion: InspirationCollection?
+
+    func createCollection(named name: String, items: [String]) {
+        let id = library.collections.create(name: name, items: items)
+        if items.isEmpty { scope = .collection(id) }
+    }
+
+    func deleteCollection(_ collection: InspirationCollection) {
+        if case .collection(collection.id) = scope { scope = .all }
+        library.collections.delete(collection.id)
+    }
+
+    /// Entries in a collection that still exist in the library.
+    func entryCount(of collection: InspirationCollection) -> Int {
+        collection.items.count { library.entry(id: $0)?.isReady == true }
+    }
 
     /// The entry the detail view or the inspector is about.
     var currentEntry: InspirationEntry? {

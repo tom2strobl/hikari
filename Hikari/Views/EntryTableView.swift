@@ -5,7 +5,7 @@ struct EntryTableView: View {
     let entries: [InspirationEntry]
 
     var body: some View {
-        Table(entries, selection: $browser.selection, sortOrder: sortOrder) {
+        Table(of: InspirationEntry.self, selection: $browser.selection, sortOrder: sortOrder) {
             TableColumn("Titel", value: \.displayTitle) { entry in
                 HStack(spacing: 10) {
                     EntryThumbnail(entry: entry, cornerRadius: 5)
@@ -58,6 +58,11 @@ struct EntryTableView: View {
                 Text(entry.savedAt.formatted(date: .abbreviated, time: .shortened))
             }
             .width(min: 100, ideal: 140)
+        } rows: {
+            ForEach(entries) { entry in
+                TableRow(entry)
+                    .draggable(EntryDragItem(entry: entry))
+            }
         }
         .contextMenu(forSelectionType: InspirationEntry.ID.self) { ids in
             EntryContextMenu(browser: browser, entries: entries.filter { ids.contains($0.id) })

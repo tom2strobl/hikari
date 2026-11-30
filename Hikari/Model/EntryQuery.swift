@@ -5,6 +5,7 @@ nonisolated enum LibraryScope: Hashable, Sendable {
     case kind(EntryKind)
     case platform(Platform)
     case brand(String)
+    case collection(InspirationCollection.ID)
     case saving
 
     var title: String {
@@ -13,6 +14,7 @@ nonisolated enum LibraryScope: Hashable, Sendable {
         case .kind(let kind): kind.pluralTitle
         case .platform(let platform): platform.title
         case .brand(let brand): brand
+        case .collection: "Collection"
         case .saving: "Wird gespeichert"
         }
     }
@@ -49,6 +51,8 @@ nonisolated struct EntryQuery: Sendable {
     var scope: LibraryScope = .all
     var text: String = ""
     var tokens: [SearchToken] = []
+    /// The entry folder names of the selected collection, when `scope` is a collection.
+    var collectionItems: Set<String> = []
 
     var isFiltering: Bool {
         !words.isEmpty || !tokens.isEmpty
@@ -80,6 +84,8 @@ nonisolated struct EntryQuery: Sendable {
             guard entry.isReady, entry.platform == platform else { return false }
         case .brand(let brand):
             guard entry.isReady, entry.brand?.caseInsensitiveCompare(brand) == .orderedSame else { return false }
+        case .collection:
+            guard entry.isReady, collectionItems.contains(entry.id) else { return false }
         case .saving:
             return !entry.isReady
         }

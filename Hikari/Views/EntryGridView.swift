@@ -25,6 +25,7 @@ struct EntryGridView: View {
                 ForEach(entries) { entry in
                     EntryCard(entry: entry, isSelected: browser.selection.contains(entry.id))
                         .id(entry.id)
+                        .draggable(containerItemID: entry.id)
                         .onTapGesture(count: 2) { browser.open(entry.id) }
                         .simultaneousGesture(TapGesture().onEnded { select(entry.id) })
                         .contextMenu { EntryContextMenu(browser: browser, entries: contextEntries(for: entry)) }
@@ -36,6 +37,12 @@ struct EntryGridView: View {
                 }
             }
             .scrollTargetLayout()
+            // Dragging a selected card takes the whole selection along (into a collection,
+            // or as files into Finder and other apps).
+            .dragContainer(for: EntryDragItem.self, itemID: \.id) { ids in
+                ids.compactMap { browser.library.entry(id: $0).map(EntryDragItem.init) }
+            }
+            .dragContainerSelection(entries.map(\.id).filter { browser.selection.contains($0) })
             .padding(padding)
         }
         .scrollPosition($position)
@@ -168,13 +175,6 @@ struct EntryCard: View {
                         scrubFraction = nil
                     }
                 }
-                .onDrag {
-                    scrubFraction = nil
-                    return FileDrag.itemProvider(for: entry.previewFile)
-                } preview: {
-                    EntryThumbnail(entry: entry)
-                        .frame(width: 160, height: 120)
-                }
                 .overlay(alignment: .bottomLeading) { kindBadge.padding(7) }
                 .overlay(alignment: .bottomTrailing) { mediaBadge.padding(7) }
                 .overlay {
@@ -288,6 +288,8 @@ struct EntryContextMenu: View {
             Button("Quelle im Browser öffnen") { browser.openSource(of: entries) }
         }
         Button("Im Finder zeigen") { browser.revealInFinder(entries) }
+        Divider()
+        CollectionMenuItems(browser: browser, entries: entries)
         Divider()
         Button("Kopieren") { Clipboard.copy(entries: entries) }
         Button("Als Text kopieren") { Clipboard.copy(text: Clipboard.summary(for: entries)) }

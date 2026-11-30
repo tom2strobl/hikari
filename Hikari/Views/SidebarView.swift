@@ -17,6 +17,8 @@ struct SidebarView: View {
                 }
             }
 
+            collectionsSection
+
             let platforms = Platform.allCases.filter { (library.platformCounts[$0] ?? 0) > 0 }
             if !platforms.isEmpty {
                 Section("Plattformen") {
@@ -42,6 +44,59 @@ struct SidebarView: View {
         .onChange(of: browser.scope) {
             browser.path = []
             if browser.scope == nil { browser.scope = .all }
+        }
+        .onChange(of: library.collections.collections) {
+            // The selected collection was deleted, possibly on another Mac.
+            if case .collection(let id) = browser.scope, library.collections.collection(id: id) == nil {
+                browser.scope = .all
+            }
+        }
+    }
+
+    private var collectionsSection: some View {
+        Section {
+            ForEach(library.collections.collections) { collection in
+                row(.collection(collection.id), title: collection.name, systemImage: "rectangle.stack",
+                    count: browser.entryCount(of: collection))
+                    .dropDestination(for: EntryDragItem.self) { items, _ in
+                        library.collections.add(items.map(\.id), to: collection.id)
+                    }
+                    .contextMenu {
+                        Button("Umbenennen …") { browser.collectionPrompt = .rename(collection.id) }
+                        Button("Löschen …", role: .destructive) { browser.collectionPendingDeletion = collection }
+                    }
+            }
+            if library.collections.collections.isEmpty {
+                Button {
+                    browser.collectionPrompt = .create(items: [])
+                } label: {
+                    Label("Neue Collection", systemImage: "plus")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .dropDestination(for: EntryDragItem.self) { items, _ in
+                    browser.collectionPrompt = .create(items: items.map(\.id))
+                }
+            }
+            if let error = library.collections.loadError {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .lineLimit(3)
+            }
+        } header: {
+            HStack {
+                Text("Collections")
+                Spacer()
+                Button {
+                    browser.collectionPrompt = .create(items: [])
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.borderless)
+                .help("Neue Collection (⇧⌘N)")
+                .accessibilityLabel("Neue Collection")
+            }
         }
     }
 

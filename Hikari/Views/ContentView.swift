@@ -86,6 +86,7 @@ struct ContentView: View {
         .onChange(of: library.requestedEntryID) {
             if let id = library.consumeShowRequest() { browser.open(id) }
         }
+        .modifier(CollectionPrompts(browser: browser))
         .quickLookPreview($browser.quickLookURL, in: browser.quickLookURLs)
         .focusedSceneValue(browser)
         .task {

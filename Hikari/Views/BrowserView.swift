@@ -63,6 +63,12 @@ struct BrowserView: View {
             } actions: {
                 Button("Filter zurücksetzen") { browser.clearFilters() }
             }
+        } else if let collection = browser.currentCollection {
+            ContentUnavailableView(
+                "„\(collection.name)“ ist leer",
+                systemImage: "rectangle.stack",
+                description: Text("Ziehe Einträge auf die Collection in der Seitenleiste oder wähle im Rechtsklickmenü „Zu Collection hinzufügen“.")
+            )
         } else {
             ContentUnavailableView(
                 "Noch keine Inspiration",

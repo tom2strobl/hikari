@@ -54,8 +54,12 @@ final class Library {
         }
     }
 
+    /// Named collections, stored as `collections.json` in the library root.
+    let collections = CollectionStore()
+
     init(rootURL: URL = Library.storedRootURL) {
         self.rootURL = rootURL
+        collections.load(root: rootURL)
     }
 
     static var storedRootURL: URL {
@@ -97,6 +101,7 @@ final class Library {
         let path = (url.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
         UserDefaults.standard.set(path, forKey: Self.rootPathDefaultsKey)
         rootURL = url
+        collections.load(root: url)
         entriesByID = [:]
         entries = []
         state = .idle
@@ -112,7 +117,10 @@ final class Library {
         let prefix = resolvedRoot.hasSuffix("/") ? resolvedRoot : resolvedRoot + "/"
         watcher = FolderWatcher(path: resolvedRoot) { [weak self] batch in
             let names = batch.requiresFullRescan ? nil : Self.entryNames(for: batch.paths, under: prefix)
+            let touchesCollections = batch.requiresFullRescan
+                || batch.paths.contains { $0.hasSuffix("/" + CollectionStore.fileName) }
             Task { @MainActor in
+                if touchesCollections { self?.collections.reloadFromDisk() }
                 self?.requestRefresh(names, immediately: false)
             }
         }

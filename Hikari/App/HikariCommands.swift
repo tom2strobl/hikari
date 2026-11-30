@@ -12,6 +12,11 @@ struct HikariCommands: Commands {
             Button("Importieren …") { browser?.showImport(focusDropZone: true) }
                 .keyboardShortcut("n")
                 .disabled(browser == nil)
+            Button("Neue Collection …") {
+                browser?.collectionPrompt = .create(items: Array(browser?.selection ?? []))
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(browser == nil)
             Button("Neues Fenster") { openWindow(id: "browser") }
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Divider()

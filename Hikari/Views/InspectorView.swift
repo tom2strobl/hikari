@@ -30,8 +30,20 @@ struct InspectorView: View {
     @ViewBuilder
     private var info: some View {
         if let entry = browser.currentEntry {
-            EntryInfoView(browser: browser, entry: entry)
+            EntryInfoView(browser: browser, entry: entry, collection: browser.currentCollection)
                 .id(entry.id)
+        } else if let collection = browser.currentCollection {
+            Form {
+                CollectionNotesSection(browser: browser, collectionID: collection.id)
+                Section {
+                } footer: {
+                    Text(browser.selection.count > 1
+                         ? "\(browser.selection.count) Einträge ausgewählt. Wähle einen einzelnen Eintrag, um seine Infos zu sehen."
+                         : "Wähle einen Eintrag, um Quelle, Farben und Tags zu sehen.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
         } else if browser.selection.count > 1 {
             SidebarEmptyState(
                 title: "\(browser.selection.count) Einträge ausgewählt",
@@ -51,9 +63,14 @@ struct InspectorView: View {
 private struct EntryInfoView: View {
     @Bindable var browser: BrowserModel
     let entry: InspirationEntry
+    var collection: InspirationCollection?
 
     var body: some View {
         Form {
+            if let collection {
+                CollectionNotesSection(browser: browser, collectionID: collection.id)
+            }
+
             Section("Quelle") {
                 if let kind = entry.kind { LabeledContent("Art", value: kind.title) }
                 if let platform = entry.platform { LabeledContent("Plattform", value: platform.title) }
@@ -393,5 +410,38 @@ struct SidebarEmptyState: View {
         .frame(maxWidth: 220)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Name, size and free-form notes of the collection shown in the browser.
+private struct CollectionNotesSection: View {
+    @Bindable var browser: BrowserModel
+    let collectionID: InspirationCollection.ID
+
+    var body: some View {
+        if let collection = browser.library.collections.collection(id: collectionID) {
+            Section {
+                TextField(
+                    "Notizen",
+                    text: Binding(
+                        get: { browser.library.collections.collection(id: collectionID)?.notes ?? "" },
+                        set: { browser.library.collections.setNotes($0, for: collectionID) }
+                    ),
+                    prompt: Text("Notizen zur Collection"),
+                    axis: .vertical
+                )
+                .labelsHidden()
+                .lineLimit(3...14)
+                .accessibilityLabel("Notizen zur Collection \(collection.name)")
+            } header: {
+                HStack {
+                    Text("Collection „\(collection.name)“")
+                    Spacer()
+                    let count = browser.entryCount(of: collection)
+                    Text(count == 1 ? "1 Eintrag" : "\(count) Einträge")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
     }
 }

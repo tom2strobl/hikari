@@ -10,6 +10,7 @@ Native macOS-App (SwiftUI, macOS 27) zum Durchsuchen und Anschauen der Inspirati
 - Suche rechts in der Symbolleiste. Filter: Art, Plattform und Brand in der Seitenleiste (Brands mit dem Favicon ihrer Website, das der Skill als `favicon.png` oder `favicon.svg` mit Rolle `favicon` speichert), Tags und Farben als Such-Tokens (Vorschläge beim Tippen, Tag-Popover mit Zählern, Farbmenü).
 - Detailansicht: Bilder in voller Auflösung, Videos und Screencasts mit Bedienleiste unter dem Bild (Klick auf das Video startet und stoppt, horizontales Wischen spult, vertikales scrollt die Seite, Doppelklick öffnet Quick Look), Ganzseiten-Segmente nahtlos zu einer langen Seite zusammengesetzt, Viewport-Kacheln einzeln untereinander, Thread-Teile mit Text und Links.
 - Bilder und Videos lassen sich aus Raster, Detailansicht und Dateiliste in andere Apps ziehen; exportiert wird die Originaldatei.
+- Collections: eigene Sammlungen aus Verweisen auf Einträge, nichts wird kopiert. Gespeichert in `collections.json` im Bibliotheksordner (Name, Notizen, Liste der Eintragsordner), Änderungen von anderen Macs über Dropbox kommen live an; eine unlesbare Datei wird nie überschrieben. Anlegen über das „+“ im Abschnitt „Collections“ der Seitenleiste oder Ablage → Neue Collection (⇧⌘N, nimmt die Auswahl gleich mit). Einträge kommen per Ziehen auf die Collection (auch mehrere ausgewählte) oder per Rechtsklick → „Zu Collection hinzufügen“ hinein; in einer Collection entfernt „Aus … entfernen“ sie wieder. Umbenennen und Löschen per Rechtsklick auf die Collection; beim Löschen bleiben die Einträge in der Bibliothek. In einer Collection zeigt die Info-Seitenleiste oben ein Notizfeld zur Collection.
 - Kontextmenüs auf Einträgen, Medien, Dateien, Tags, Farben und Links. „Kopieren“ (auch ⌘C) legt die Mediendateien und eine Markdown-Zusammenfassung mit Quelle, Beschreibung, Tags, Farben und absoluten Pfaden in die Zwischenablage: Finder und Chat-Apps bekommen die Dateien, Textfelder und Agents den Text. Bei Bildern gibt es zusätzlich „Bild kopieren“ für Apps, die nur Bitmaps annehmen.
 - Inspektor: Beschreibung, Quelle und Autor mit Links, Farbpalette mit Anteilen (Klick kopiert den Hex-Wert), Tags (Klick filtert), Website-Infos mit Webfonts, Dateiliste, Notizen und Warnungen.
 - Live-Aktualisierung per FSEvents: neue, geänderte und gelöschte Einträge erscheinen sofort. Ordner ohne `metadata.json` zeigt Hikari als „Wird gespeichert“, Dateien, die Dropbox noch nicht geliefert hat, als Platzhalter.
@@ -35,6 +36,7 @@ Native macOS-App (SwiftUI, macOS 27) zum Durchsuchen und Anschauen der Inspirati
 | ⌘C | Eintrag kopieren (Dateien und Text) |
 | ⇧⌘C | Link kopieren |
 | ⌘N | Importieren |
+| ⇧⌘N | Neue Collection (mit der aktuellen Auswahl) |
 | ⌥⌘N | Neues Fenster |
 | ⌘R | Neu laden |
 
