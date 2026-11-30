@@ -9,7 +9,7 @@ struct HikariCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Importieren …") { browser?.showImport() }
+            Button("Importieren …") { browser?.showImport(focusDropZone: true) }
                 .keyboardShortcut("n")
                 .disabled(browser == nil)
             Button("Neues Fenster") { openWindow(id: "browser") }

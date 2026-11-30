@@ -107,10 +107,11 @@ final class BrowserModel {
         if !path.isEmpty { path = [EntryRoute(id: id)] }
     }
 
-    func showImport() {
+    /// Shows the import tab. Only the keyboard path (⌘N) focuses the drop zone, so ⌘V works right away.
+    func showImport(focusDropZone: Bool = false) {
         isInspectorPresented = true
         inspectorTab = .importer
-        importFocusRequest += 1
+        if focusDropZone { importFocusRequest += 1 }
     }
 
     // MARK: Filters

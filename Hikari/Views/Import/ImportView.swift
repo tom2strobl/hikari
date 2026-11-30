@@ -29,12 +29,21 @@ struct ImportPanel: View {
             Divider()
 
             if queue.jobs.isEmpty {
-                ContentUnavailableView {
-                    Label("Noch keine Importe", systemImage: "tray")
-                } description: {
-                    Text("Jeder Link und jede Datei läuft als eigener Import mit dem Skill /inspiration. Neue Einträge erscheinen in der Bibliothek, sobald sie gespeichert sind.")
+                VStack(spacing: 6) {
+                    Image(systemName: "tray")
+                        .font(.title3)
+                        .foregroundStyle(.tertiary)
+                    Text("Noch keine Importe")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    Text("Jeder Link und jede Datei wird als eigener Eintrag gespeichert.")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
                 }
-                .frame(maxHeight: .infinity)
+                .frame(maxWidth: 220)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityElement(children: .combine)
             } else {
                 List(selection: $selection) {
                     ForEach(queue.jobs.reversed()) { job in
@@ -170,6 +179,7 @@ struct ImportDropZone: View {
 
     private func add(_ inputs: [ImportInput]) {
         let added = queue.enqueue(inputs)
+        if added > 0 { isFocused = false }
         withAnimation {
             feedback = switch added {
             case 0: "Schon in der Liste oder in der Bibliothek"
