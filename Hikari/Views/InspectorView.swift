@@ -54,12 +54,6 @@ private struct EntryInfoView: View {
 
     var body: some View {
         Form {
-            if let long = entry.longDescription ?? entry.summary {
-                Section("Beschreibung") {
-                    ExpandableText(text: long, lineLimit: 3)
-                }
-            }
-
             Section("Quelle") {
                 if let kind = entry.kind { LabeledContent("Art", value: kind.title) }
                 if let platform = entry.platform { LabeledContent("Plattform", value: platform.title) }
@@ -143,6 +137,15 @@ private struct EntryInfoView: View {
                 }
             }
 
+            if !entry.files.isEmpty {
+                Section("Dateien") {
+                    ForEach(entry.files) { file in
+                        FileRow(file: file) { browser.quickLook(file, in: entry) }
+                            .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
+                    }
+                }
+            }
+
             if let page = entry.metadata?.page {
                 Section("Website") {
                     if let title = page.title { LabeledContent("Seitentitel", value: title) }
@@ -166,12 +169,18 @@ private struct EntryInfoView: View {
                 }
             }
 
-            if !entry.files.isEmpty {
-                Section("Dateien") {
-                    ForEach(entry.files) { file in
-                        FileRow(file: file) { browser.quickLook(file, in: entry) }
-                            .contextMenu { MediaContextMenu(file: file, entry: entry, browser: browser) }
+            if let warnings = entry.metadata?.warnings, !warnings.isEmpty {
+                Section("Warnungen") {
+                    ForEach(warnings, id: \.self) { warning in
+                        Label(warning, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
                     }
+                }
+            }
+
+            if let long = entry.longDescription ?? entry.summary {
+                Section("Beschreibung") {
+                    ExpandableText(text: long, lineLimit: 3)
                 }
             }
 
@@ -180,15 +189,6 @@ private struct EntryInfoView: View {
                     Text(notes)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            if let warnings = entry.metadata?.warnings, !warnings.isEmpty {
-                Section("Warnungen") {
-                    ForEach(warnings, id: \.self) { warning in
-                        Label(warning, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.orange)
-                    }
                 }
             }
         }
