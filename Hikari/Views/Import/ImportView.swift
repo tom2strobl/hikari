@@ -29,21 +29,11 @@ struct ImportPanel: View {
             Divider()
 
             if queue.jobs.isEmpty {
-                VStack(spacing: 6) {
-                    Image(systemName: "tray")
-                        .font(.title3)
-                        .foregroundStyle(.tertiary)
-                    Text("Noch keine Importe")
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    Text("Jeder Link und jede Datei wird als eigener Eintrag gespeichert.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: 220)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityElement(children: .combine)
+                SidebarEmptyState(
+                    title: "Noch keine Importe",
+                    systemImage: "tray",
+                    message: "Jeder Link und jede Datei wird als eigener Eintrag gespeichert."
+                )
             } else {
                 List(selection: $selection) {
                     ForEach(queue.jobs.reversed()) { job in

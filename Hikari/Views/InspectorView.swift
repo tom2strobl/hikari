@@ -33,16 +33,16 @@ struct InspectorView: View {
             EntryInfoView(browser: browser, entry: entry)
                 .id(entry.id)
         } else if browser.selection.count > 1 {
-            ContentUnavailableView(
-                "\(browser.selection.count) Einträge ausgewählt",
+            SidebarEmptyState(
+                title: "\(browser.selection.count) Einträge ausgewählt",
                 systemImage: "square.stack",
-                description: Text("Wähle einen einzelnen Eintrag, um seine Informationen zu sehen.")
+                message: "Wähle einen einzelnen Eintrag, um seine Infos zu sehen."
             )
         } else {
-            ContentUnavailableView(
-                "Kein Eintrag ausgewählt",
+            SidebarEmptyState(
+                title: "Kein Eintrag ausgewählt",
                 systemImage: "info.circle",
-                description: Text("Wähle einen Eintrag, um Beschreibung, Farben und Tags zu sehen.")
+                message: "Wähle einen Eintrag, um Quelle, Farben und Tags zu sehen."
             )
         }
     }
@@ -367,5 +367,31 @@ private struct ExpandableText: View {
                 .accessibilityHint(isExpanded ? "Kürzt die Beschreibung auf \(lineLimit) Zeilen" : "Zeigt die ganze Beschreibung")
             }
         }
+    }
+}
+
+/// The quiet empty state used by both sidebar tabs.
+struct SidebarEmptyState: View {
+    let title: String
+    let systemImage: String
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.title3)
+                .foregroundStyle(.tertiary)
+            Text(title)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: 220)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }
