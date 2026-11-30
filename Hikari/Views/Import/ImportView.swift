@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct ImportPanel: View {
     @Bindable var browser: BrowserModel
     @Environment(ImportQueue.self) private var queue
+    @Environment(Library.self) private var library
+    @State private var selection: ImportJob.ID?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,13 +36,28 @@ struct ImportPanel: View {
                 }
                 .frame(maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(queue.jobs.reversed()) { job in
-                            ImportJobRow(browser: browser, job: job)
-                            Divider()
-                        }
+                List(selection: $selection) {
+                    ForEach(queue.jobs.reversed()) { job in
+                        ImportJobRow(browser: browser, job: job)
+                            .tag(job.id)
                     }
+                }
+                .listStyle(.inset)
+                .scrollContentBackground(.hidden)
+                .contextMenu(forSelectionType: ImportJob.ID.self) { ids in
+                    if let job = queue.jobs.first(where: { ids.contains($0.id) }) {
+                        ImportJobMenu(browser: browser, job: job)
+                    }
+                } primaryAction: { ids in
+                    // Double-click or Return opens the saved entry.
+                    guard let job = queue.jobs.first(where: { ids.contains($0.id) }),
+                          job.status == .succeeded, let id = job.entryID, library.entry(id: id) != nil
+                    else { return }
+                    browser.open(id)
+                }
+                .onDeleteCommand {
+                    guard let selection, let job = queue.jobs.first(where: { $0.id == selection }) else { return }
+                    queue.remove(job)
                 }
                 .frame(maxHeight: .infinity)
 
@@ -200,9 +217,7 @@ struct ImportJobRow: View {
                 ImportLogView(job: job)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .contextMenu { secondaryItems }
+        .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(job.input.title), \(job.activity)")
     }
@@ -260,7 +275,7 @@ struct ImportJobRow: View {
 
     private var moreMenu: some View {
         Menu {
-            secondaryItems
+            ImportJobMenu(browser: browser, job: job)
         } label: {
             Image(systemName: "ellipsis")
                 .frame(width: 18, height: 16)
@@ -273,8 +288,23 @@ struct ImportJobRow: View {
         .accessibilityLabel("Weitere Aktionen")
     }
 
-    @ViewBuilder
-    private var secondaryItems: some View {
+    private static func elapsed(from start: Date, to now: Date) -> String {
+        Duration.seconds(max(now.timeIntervalSince(start), 0)).formatted(.time(pattern: .minuteSecond))
+    }
+}
+
+/// Secondary actions for one import, shared by the ⋯ button and the list's context menu.
+struct ImportJobMenu: View {
+    @Bindable var browser: BrowserModel
+    @Environment(ImportQueue.self) private var queue
+    @Environment(Library.self) private var library
+    let job: ImportJob
+
+    var body: some View {
+        if job.status == .succeeded, let id = job.entryID, library.entry(id: id) != nil {
+            Button("Eintrag zeigen") { browser.open(id) }
+            Divider()
+        }
         if !job.status.isActive, job.status != .succeeded, job.entryFolder != nil {
             Button("Unvollständigen Ordner in den Papierkorb") { queue.trashIncompleteFolder(of: job) }
         }
@@ -292,10 +322,6 @@ struct ImportJobRow: View {
             Divider()
             Button("Aus der Liste entfernen") { queue.remove(job) }
         }
-    }
-
-    private static func elapsed(from start: Date, to now: Date) -> String {
-        Duration.seconds(max(now.timeIntervalSince(start), 0)).formatted(.time(pattern: .minuteSecond))
     }
 }
 

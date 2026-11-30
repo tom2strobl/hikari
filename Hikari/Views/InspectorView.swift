@@ -11,7 +11,7 @@ struct InspectorView: View {
                 Text(queue.activeCount > 0 ? "Import (\(queue.activeCount))" : InspectorTab.importer.title)
                     .tag(InspectorTab.importer)
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.tabs)
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

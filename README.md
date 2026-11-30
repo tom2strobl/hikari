@@ -1,6 +1,6 @@
 # Hikari
 
-Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirationssammlung in `~/Dropbox/Inspiration`, die der Claude-Code-Skill `/inspiration` anlegt.
+Native macOS-App (SwiftUI, macOS 27) zum Durchsuchen und Anschauen der Inspirationssammlung in `~/Dropbox/Inspiration`, die der Claude-Code-Skill `/inspiration` anlegt.
 
 ## Funktionen
 
@@ -40,7 +40,7 @@ Native macOS-App (SwiftUI, macOS 26) zum Durchsuchen und Anschauen der Inspirati
 
 ## Bauen und starten
 
-Voraussetzung: Xcode 26.
+Voraussetzung: Xcode 27 und macOS 27.
 
 ```bash
 Tools/run.sh

@@ -45,6 +45,7 @@ struct HikariCommands: Commands {
                 .keyboardShortcut("-")
                 .disabled(layout != .grid || thumbnailSize <= ThumbnailSize.range.lowerBound)
             Divider()
+            // InspectorCommands reads "Informationen Show" in German (macOS 26 and 27), so the app provides its own item.
             Button(browser?.isInspectorPresented == true ? "Informationen ausblenden" : "Informationen einblenden") {
                 browser?.isInspectorPresented.toggle()
             }
