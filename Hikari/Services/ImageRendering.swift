@@ -44,7 +44,7 @@ nonisolated enum ImageRendering {
     static let thumbnailWidth = 720
     static let thumbnailMaxAspect = 1.4
     /// Bump to regenerate cached thumbnails after changing how they are rendered.
-    static let thumbnailVersion = "2|"
+    static let thumbnailVersion = "3|"
 
     static let cacheDirectory: URL = {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -126,10 +126,21 @@ nonisolated enum ImageRendering {
         return cropTop(decoded.cgImage)
     }
 
+    /// Tall screenshots keep their top, where a page starts.
     private static func cropTop(_ image: CGImage) -> RenderedImage {
+        crop(image, centered: false)
+    }
+
+    /// Tall videos keep their middle, where the subject usually is.
+    private static func cropCenter(_ image: CGImage) -> RenderedImage {
+        crop(image, centered: true)
+    }
+
+    private static func crop(_ image: CGImage, centered: Bool) -> RenderedImage {
         let maxHeight = Int(Double(image.width) * thumbnailMaxAspect)
+        let top = centered ? (image.height - maxHeight) / 2 : 0
         guard image.height > maxHeight,
-              let cropped = image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: maxHeight))
+              let cropped = image.cropping(to: CGRect(x: 0, y: top, width: image.width, height: maxHeight))
         else { return RenderedImage(cgImage: image) }
         return RenderedImage(cgImage: cropped)
     }
@@ -148,7 +159,7 @@ nonisolated enum ImageRendering {
         let times = [CMTime(seconds: seconds, preferredTimescale: 600), .zero]
         for time in times {
             if let image = try? await generator.image(at: time).image {
-                return cropTop(image)
+                return cropCenter(image)
             }
         }
         return nil

@@ -23,7 +23,8 @@ struct EntryThumbnail: View {
         let file = entry.previewFile
         Rectangle()
             .fill(.quaternary)
-            .overlay(alignment: .top) {
+            // Screenshots show their top, videos their middle, like the rendered thumbnails.
+            .overlay(alignment: file?.mediaType == .video ? .center : .top) {
                 if let image {
                     Image(nsImage: image)
                         .resizable()

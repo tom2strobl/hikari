@@ -64,7 +64,7 @@ struct HoverScrubOverlay: View {
     }
 }
 
-/// An `AVPlayerLayer` that fills its view and keeps the top edge, like the card thumbnails.
+/// An `AVPlayerLayer` that fills its view and keeps the middle of tall videos, like the card thumbnails.
 private struct ScrubSurface: NSViewRepresentable {
     let player: AVPlayer
     let videoAspect: Double?
@@ -113,7 +113,7 @@ final class ScrubSurfaceView: NSView {
         CATransaction.setDisableActions(true)
         playerLayer.frame = CGRect(
             x: (bounds.width - size.width) / 2,
-            y: bounds.height - size.height,
+            y: (bounds.height - size.height) / 2,
             width: size.width,
             height: size.height
         )
