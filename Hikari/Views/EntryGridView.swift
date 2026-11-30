@@ -8,6 +8,9 @@ struct EntryGridView: View {
     @State private var width: CGFloat = 900
     @State private var position = ScrollPosition(idType: InspirationEntry.ID.self)
     @State private var anchorID: InspirationEntry.ID?
+    /// Counts drags of cards. A drag swallows the pointer's exit from the card it started on,
+    /// so the hover scrubbing there is reset when a drag starts and ends.
+    @State private var dragCount = 0
     @FocusState private var isFocused: Bool
 
     private let spacing: CGFloat = 18
@@ -23,7 +26,7 @@ struct EntryGridView: View {
         ScrollView {
             LazyVGrid(columns: columns, alignment: .leading, spacing: spacing + 6) {
                 ForEach(entries) { entry in
-                    EntryCard(entry: entry, isSelected: browser.selection.contains(entry.id))
+                    EntryCard(entry: entry, isSelected: browser.selection.contains(entry.id), dragCount: dragCount)
                         .id(entry.id)
                         .draggable(containerItemID: entry.id)
                         .onTapGesture(count: 2) { browser.open(entry.id) }
@@ -46,6 +49,12 @@ struct EntryGridView: View {
             // Gather several dragged cards into a stack under the pointer instead of keeping
             // their grid offsets, which made them drift while scaling down.
             .dragPreviewsFormation(.stack)
+            .onDragSessionUpdated { session in
+                switch session.phase {
+                case .initial, .ended: dragCount += 1
+                default: break
+                }
+            }
             .padding(padding)
         }
         .scrollPosition($position)
@@ -160,6 +169,7 @@ private struct GridContextMenu: View {
 struct EntryCard: View, Equatable {
     let entry: InspirationEntry
     let isSelected: Bool
+    var dragCount = 0
 
     /// The video behind the card: the preview itself, or a website's screencast.
     private var scrubbableVideo: EntryFile? {
@@ -172,7 +182,7 @@ struct EntryCard: View, Equatable {
             EntryThumbnail(entry: entry)
                 .aspectRatio(4 / 3, contentMode: .fit)
                 .overlay {
-                    if let video = scrubbableVideo { HoverScrubLayer(video: video) }
+                    if let video = scrubbableVideo { HoverScrubLayer(video: video, dragCount: dragCount) }
                 }
                 .overlay(alignment: .bottomLeading) { kindBadge.padding(7) }
                 .overlay(alignment: .bottomTrailing) { mediaBadge.padding(7) }
@@ -261,6 +271,7 @@ struct EntryCard: View, Equatable {
 /// state of this layer alone, so moving the mouse redraws the layer and not the whole card.
 private struct HoverScrubLayer: View {
     let video: EntryFile
+    let dragCount: Int
 
     @State private var fraction: Double?
     @State private var width: CGFloat = 1
@@ -283,6 +294,7 @@ private struct HoverScrubLayer: View {
                     fraction = nil
                 }
             }
+            .onChange(of: dragCount) { fraction = nil }
     }
 }
 
