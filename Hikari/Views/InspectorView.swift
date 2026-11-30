@@ -56,9 +56,7 @@ private struct EntryInfoView: View {
         Form {
             if let long = entry.longDescription ?? entry.summary {
                 Section("Beschreibung") {
-                    Text(long)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ExpandableText(text: long, lineLimit: 3)
                 }
             }
 
@@ -321,4 +319,53 @@ private struct SwatchGrid: View {
 
 private extension String {
     var trimmingSlash: String { hasSuffix("/") ? String(dropLast()) : self }
+}
+
+/// Text limited to a few lines; "Mehr" or a click on the text shows the rest.
+private struct ExpandableText: View {
+    let text: String
+    let lineLimit: Int
+
+    @State private var isExpanded = false
+    @State private var fullHeight: CGFloat = 0
+    @State private var limitedHeight: CGFloat = 0
+
+    private var isTruncated: Bool { fullHeight > limitedHeight + 1 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(text)
+                .lineLimit(isExpanded ? nil : lineLimit)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .contentShape(.rect)
+                .onTapGesture {
+                    guard isTruncated, !isExpanded else { return }
+                    withAnimation(.snappy) { isExpanded = true }
+                }
+                .background(alignment: .topLeading) {
+                    // Invisible copies measure whether the limited text cuts anything off.
+                    ZStack(alignment: .topLeading) {
+                        Text(text)
+                            .lineLimit(lineLimit)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { limitedHeight = $0 }
+                        Text(text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                    }
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
+
+            if isTruncated || isExpanded {
+                Button(isExpanded ? "Weniger" : "Mehr") {
+                    withAnimation(.snappy) { isExpanded.toggle() }
+                }
+                .buttonStyle(.link)
+                .font(.callout)
+                .accessibilityHint(isExpanded ? "Kürzt die Beschreibung auf \(lineLimit) Zeilen" : "Zeigt die ganze Beschreibung")
+            }
+        }
+    }
 }
