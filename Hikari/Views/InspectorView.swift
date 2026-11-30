@@ -6,13 +6,13 @@ struct InspectorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Seitenleiste", selection: $browser.inspectorTab) {
-                Text(InspectorTab.info.title).tag(InspectorTab.info)
-                Text(queue.activeCount > 0 ? "Import (\(queue.activeCount))" : InspectorTab.importer.title)
-                    .tag(InspectorTab.importer)
-            }
-            .pickerStyle(.tabs)
-            .labelsHidden()
+            PillTabPicker(
+                label: "Seitenleiste",
+                selection: $browser.inspectorTab,
+                options: InspectorTab.allCases,
+                title: \.title,
+                badge: { $0 == .importer ? queue.activeCount : 0 }
+            )
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 
