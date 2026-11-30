@@ -73,13 +73,7 @@ struct SidebarView: View {
                     .lineLimit(3)
             }
         } header: {
-            Text("Collections")
-        }
-        .sectionActions {
-            Button("Neue Collection", systemImage: "plus") {
-                browser.collectionPrompt = .create(items: [])
-            }
-            .help("Neue Collection (⇧⌘N)")
+            CollectionsHeader { browser.collectionPrompt = .create(items: []) }
         }
     }
 
@@ -92,5 +86,28 @@ struct SidebarView: View {
             .badge(count)
             .tag(scope)
             .accessibilityLabel("\(title), \(count) Einträge")
+    }
+}
+
+/// Section header with a plus that lines up with the counts of the rows below.
+/// `.sectionActions` places its button at the far edge and cannot be moved.
+private struct CollectionsHeader: View {
+    let onAdd: () -> Void
+
+    /// Distance from the header's trailing edge to the trailing edge of the row badges.
+    private let badgeInset: CGFloat = 16
+
+    var body: some View {
+        HStack {
+            Text("Collections")
+            Spacer()
+            Button(action: onAdd) {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(.borderless)
+            .help("Neue Collection (⇧⌘N)")
+            .accessibilityLabel("Neue Collection")
+        }
+        .padding(.trailing, badgeInset)
     }
 }
