@@ -17,36 +17,6 @@ struct ContentView: View {
         NavigationSplitView {
             SidebarView(browser: browser)
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 320)
-            .searchable(
-                text: $browser.searchText,
-                tokens: $browser.tokens,
-                placement: .sidebar,
-                prompt: Text("Titel, Tags, Autor, Text, Link")
-            ) { token in
-                switch token {
-                case .tag(let tag):
-                    Label(tag, systemImage: "tag")
-                case .color(let color):
-                    Label(color.title, systemImage: "circle.fill")
-                }
-            }
-            .searchSuggestions {
-                ForEach(browser.suggestedTokens()) { token in
-                    switch token {
-                    case .tag(let tag):
-                        Label("Tag: \(tag)", systemImage: "tag")
-                            .searchCompletion(token)
-                    case .color(let color):
-                        Label {
-                            Text("Farbe: \(color.title)")
-                        } icon: {
-                            Image(nsImage: color.menuSwatch)
-                        }
-                        .searchCompletion(token)
-                    }
-                }
-            }
-            .searchFocused($isSearchFocused)
         } detail: {
             NavigationStack(path: $browser.path) {
                 BrowserView(browser: browser)
@@ -59,6 +29,36 @@ struct ContentView: View {
             InspectorView(browser: browser)
                 .inspectorColumnWidth(min: 280, ideal: 340, max: 520)
         }
+        .searchable(
+            text: $browser.searchText,
+            tokens: $browser.tokens,
+            placement: .toolbar,
+            prompt: Text("Titel, Tags, Autor, Text, Link")
+        ) { token in
+            switch token {
+            case .tag(let tag):
+                Label(tag, systemImage: "tag")
+            case .color(let color):
+                Label(color.title, systemImage: "circle.fill")
+            }
+        }
+        .searchSuggestions {
+            ForEach(browser.suggestedTokens()) { token in
+                switch token {
+                case .tag(let tag):
+                    Label("Tag: \(tag)", systemImage: "tag")
+                        .searchCompletion(token)
+                case .color(let color):
+                    Label {
+                        Text("Farbe: \(color.title)")
+                    } icon: {
+                        Image(nsImage: color.menuSwatch)
+                    }
+                    .searchCompletion(token)
+                }
+            }
+        }
+        .searchFocused($isSearchFocused)
         .onChange(of: browser.searchFocusRequest) {
             isSearchFocused = true
         }
