@@ -62,7 +62,7 @@ Das Skript baut die Debug-Version mit `xcodebuild` nach `build/DerivedData` und 
 xcodebuild -project Hikari.xcodeproj -scheme Hikari -derivedDataPath build/DerivedData test
 ```
 
-Den Bibliotheksordner ändert man in den Einstellungen (⌘,). Das App-Symbol erzeugt `swift Tools/make-icon.swift Hikari/Assets.xcassets/AppIcon.appiconset`.
+Den Bibliotheksordner ändert man in den Einstellungen (⌘,). Das App-Symbol, eine leuchtende japanische Papierlaterne mit dem Zeichen 光 (Hikari, Licht), ist ein Icon-Composer-Dokument in `Hikari/AppIcon.icon`; Glas, Lichtreflexe sowie Dunkel- und Tönungsvariante fügt macOS selbst hinzu. Neu erzeugen mit `swift Tools/make-icon.swift Hikari/AppIcon.icon`, ansehen und feinjustieren lässt es sich auch in Icon Composer (liegt in Xcode).
 
 ## Aufbau
 

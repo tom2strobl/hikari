@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3A3A44"/>
+    <stop offset="1" stop-color="#121218"/>
+  </linearGradient>
+</defs>
+<path d="M 448 214 C 448 132 576 132 576 214" fill="none" stroke="#1C1C24" stroke-width="20" stroke-linecap="round"/>
+<rect x="326.0" y="206.0" width="372.0" height="66.0" rx="16" fill="url(#lacquer)"/>
+<rect x="340.0" y="215.0" width="344.0" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.18"/>
+<rect x="326.0" y="768.0" width="372.0" height="66.0" rx="16" fill="url(#lacquer)"/>
+<rect x="340.0" y="777.0" width="344.0" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.18"/>
+</svg>
